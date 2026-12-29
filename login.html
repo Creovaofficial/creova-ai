@@ -1,1 +1,485 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Log in — CREOVA AI</title><link rel="stylesheet" href="style.css"></head><body><header class="topbar"><a class="brand" href="index.html"><span class="brandmark">C</span> CREOVA <b>AI</b></a><a href="index.html">Back to website</a></header><main class="auth-wrap"><section class="auth-card"><div class="section-tag">YOUR WORKSPACE</div><h1>Welcome back</h1><p class="muted">Customer sign-in will be activated when secure authentication is configured.</p><label class="field">Email address</label><input class="input" type="email" placeholder="you@example.com" disabled><label class="field">Password</label><input class="input" type="password" placeholder="Your password" disabled><button class="button primary wide" disabled>Login — coming during setup</button><div class="notice">This is currently a design preview, not a working sign-in form. Do not enter a real password here.</div></section></main></body></html>
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080b18">
+  <title>Account Access | CREOVA AI</title>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    .auth-wrap {
+      max-width: 480px;
+      margin: 55px auto;
+      padding: 20px;
+    }
+
+    .auth-card {
+      background: #111629;
+      border: 1px solid #29324b;
+      border-radius: 18px;
+      padding: 32px;
+      color: white;
+    }
+
+    .auth-card h1 {
+      margin: 12px 0;
+    }
+
+    .auth-tabs {
+      display: flex;
+      gap: 10px;
+      margin: 24px 0;
+    }
+
+    .auth-tabs button {
+      flex: 1;
+      padding: 12px;
+      cursor: pointer;
+      border-radius: 8px;
+      border: 1px solid #39435e;
+      background: transparent;
+      color: white;
+    }
+
+    .auth-tabs button.active {
+      background: #6654e8;
+      border-color: #6654e8;
+    }
+
+    .auth-form label {
+      display: block;
+      margin: 15px 0 7px;
+    }
+
+    .auth-form input {
+      width: 100%;
+      padding: 13px;
+      border-radius: 8px;
+      border: 1px solid #39435e;
+      background: #080b18;
+      color: white;
+      box-sizing: border-box;
+    }
+
+    .auth-form button {
+      width: 100%;
+      margin-top: 20px;
+      padding: 14px;
+      border: none;
+      border-radius: 8px;
+      background: #6654e8;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .auth-form button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    .auth-message {
+      margin-top: 18px;
+      padding: 12px;
+      border-radius: 8px;
+      display: none;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .auth-message.success {
+      display: block;
+      background: #123c2d;
+      color: #b9f5d6;
+    }
+
+    .auth-message.error {
+      display: block;
+      background: #491d29;
+      color: #ffd0d7;
+    }
+
+    .auth-links {
+      margin-top: 18px;
+      text-align: center;
+    }
+
+    .auth-links a {
+      color: #a99cff;
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .auth-note {
+      color: #aab2c5;
+      font-size: 13px;
+      line-height: 1.6;
+      margin-top: 22px;
+    }
+  </style>
+</head>
+
+<body>
+
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <span class="brandmark">C</span> CREOVA <b>AI</b>
+  </a>
+  <a href="index.html">Back to website</a>
+</header>
+
+<main class="auth-wrap">
+  <section class="auth-card">
+
+    <div class="section-tag">YOUR CREOVA AI WORKSPACE</div>
+
+    <h1 id="pageTitle">Welcome back</h1>
+    <p class="muted" id="pageDescription">
+      Sign in to access your CREOVA AI account.
+    </p>
+
+    <div class="auth-tabs" id="authTabs">
+      <button type="button" id="loginTab" class="active">
+        Login
+      </button>
+      <button type="button" id="signupTab">
+        Create account
+      </button>
+    </div>
+
+    <form id="loginForm" class="auth-form">
+
+      <label for="loginEmail">Email address</label>
+      <input
+        id="loginEmail"
+        type="email"
+        placeholder="you@example.com"
+        autocomplete="email"
+        required
+      >
+
+      <label for="loginPassword">Password</label>
+      <input
+        id="loginPassword"
+        type="password"
+        placeholder="Enter your password"
+        autocomplete="current-password"
+        required
+      >
+
+      <button type="submit" id="loginButton">
+        Login to CREOVA AI
+      </button>
+
+      <div class="auth-links">
+        <a id="forgotPassword">Forgot your password?</a>
+      </div>
+    </form>
+
+    <form id="signupForm" class="auth-form hidden">
+
+      <label for="fullName">Full name</label>
+      <input
+        id="fullName"
+        type="text"
+        placeholder="Your full name"
+        autocomplete="name"
+        required
+      >
+
+      <label for="signupEmail">Email address</label>
+      <input
+        id="signupEmail"
+        type="email"
+        placeholder="you@example.com"
+        autocomplete="email"
+        required
+      >
+
+      <label for="signupPassword">Create password</label>
+      <input
+        id="signupPassword"
+        type="password"
+        placeholder="At least 8 characters"
+        minlength="8"
+        autocomplete="new-password"
+        required
+      >
+
+      <button type="submit" id="signupButton">
+        Create my account
+      </button>
+    </form>
+
+    <form id="resetForm" class="auth-form hidden">
+
+      <label for="resetEmail">Your account email</label>
+      <input
+        id="resetEmail"
+        type="email"
+        placeholder="you@example.com"
+        autocomplete="email"
+        required
+      >
+
+      <button type="submit" id="resetButton">
+        Send password reset email
+      </button>
+
+      <div class="auth-links">
+        <a id="backToLogin">Back to login</a>
+      </div>
+    </form>
+
+    <form id="newPasswordForm" class="auth-form hidden">
+
+      <label for="newPassword">New password</label>
+      <input
+        id="newPassword"
+        type="password"
+        placeholder="Enter a new password"
+        minlength="8"
+        required
+      >
+
+      <button type="submit" id="newPasswordButton">
+        Update password
+      </button>
+    </form>
+
+    <div id="signedInPanel" class="hidden">
+      <p>You are signed in to CREOVA AI.</p>
+      <button type="button" id="logoutButton" class="button primary wide">
+        Log out
+      </button>
+      <p><a href="index.html">Return to CREOVA AI homepage</a></p>
+    </div>
+
+    <div id="authMessage" class="auth-message" role="status"
+         aria-live="polite"></div>
+
+    <p class="auth-note">
+      By creating an account, you agree to use CREOVA AI responsibly.
+      Your account is protected by Supabase authentication.
+    </p>
+
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+
+<script>
+(function () {
+  const message = document.getElementById("authMessage");
+
+  function showMessage(text, type) {
+    message.textContent = text;
+    message.className = "auth-message " + type;
+  }
+
+  function clearMessage() {
+    message.textContent = "";
+    message.className = "auth-message";
+  }
+
+  function showForm(name) {
+    document.getElementById("loginForm").classList.toggle("hidden", name !== "login");
+    document.getElementById("signupForm").classList.toggle("hidden", name !== "signup");
+    document.getElementById("resetForm").classList.toggle("hidden", name !== "reset");
+    document.getElementById("newPasswordForm").classList.toggle("hidden", name !== "newPassword");
+    document.getElementById("signedInPanel").classList.add("hidden");
+    document.getElementById("authTabs").classList.toggle("hidden", name === "reset" || name === "newPassword");
+
+    document.getElementById("loginTab").classList.toggle("active", name === "login");
+    document.getElementById("signupTab").classList.toggle("active", name === "signup");
+
+    document.getElementById("pageTitle").textContent =
+      name === "signup" ? "Create your account" :
+      name === "reset" ? "Reset your password" :
+      name === "newPassword" ? "Choose a new password" :
+      "Welcome back";
+
+    document.getElementById("pageDescription").textContent =
+      name === "signup" ? "Join CREOVA AI and create without limits." :
+      name === "reset" ? "We'll email you a password reset link." :
+      name === "newPassword" ? "Enter a new password for your account." :
+      "Sign in to access your CREOVA AI account.";
+
+    clearMessage();
+  }
+
+  const config = window.CREOVA_CONFIG;
+
+  if (!config || !config.SUPABASE_URL || !config.SUPABASE_PUBLISHABLE_KEY ||
+      !window.supabase) {
+    showMessage(
+      "Connection setup is incomplete. Please check config.js and refresh this page.",
+      "error"
+    );
+    return;
+  }
+
+  let supabaseClient;
+
+  try {
+    supabaseClient = window.supabase.createClient(
+      config.SUPABASE_URL.trim(),
+      config.SUPABASE_PUBLISHABLE_KEY.trim()
+    );
+  } catch (error) {
+    showMessage("Could not initialise the account connection. Please check your setup.", "error");
+    return;
+  }
+
+  const redirectUrl = window.location.origin + window.location.pathname;
+
+  document.getElementById("loginTab").addEventListener("click", () => showForm("login"));
+  document.getElementById("signupTab").addEventListener("click", () => showForm("signup"));
+  document.getElementById("forgotPassword").addEventListener("click", () => showForm("reset"));
+  document.getElementById("backToLogin").addEventListener("click", () => showForm("login"));
+
+  async function handleSubmit(formId, buttonId, action) {
+    const form = document.getElementById(formId);
+    const button = document.getElementById(buttonId);
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clearMessage();
+      button.disabled = true;
+
+      try {
+        await action();
+      } catch (error) {
+        showMessage(error.message || "Something went wrong. Please try again.", "error");
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+
+  handleSubmit("signupForm", "signupButton", async () => {
+    const fullName = document.getElementById("fullName").value.trim();
+    const email = document.getElementById("signupEmail").value.trim();
+    const password = document.getElementById("signupPassword").value;
+
+    if (password.length < 8) {
+      throw new Error("Your password must contain at least 8 characters.");
+    }
+
+    const { data, error } = await supabaseClient.auth.signUp({
+      email,
+      password,
+      options: {
+        data: { full_name: fullName },
+        emailRedirectTo: redirectUrl
+      }
+    });
+
+    if (error) throw error;
+
+    if (data.session) {
+      showMessage("Your account has been created and you are signed in.", "success");
+      showSignedIn();
+    } else {
+      showMessage(
+        "Registration successful! Please check your email and click the confirmation link before logging in.",
+        "success"
+      );
+      showForm("login");
+    }
+  });
+
+  handleSubmit("loginForm", "loginButton", async () => {
+    const email = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPassword").value;
+
+    const { error } = await supabaseClient.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) throw error;
+
+    showMessage("Login successful. Welcome to CREOVA AI!", "success");
+    showSignedIn();
+  });
+
+  handleSubmit("resetForm", "resetButton", async () => {
+    const email = document.getElementById("resetEmail").value.trim();
+
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+      redirectTo: redirectUrl
+    });
+
+    if (error) throw error;
+
+    showMessage("If an account exists for that email, a password reset link has been sent.", "success");
+  });
+
+  handleSubmit("newPasswordForm", "newPasswordButton", async () => {
+    const password = document.getElementById("newPassword").value;
+
+    if (password.length < 8) {
+      throw new Error("Your new password must contain at least 8 characters.");
+    }
+
+    const { error } = await supabaseClient.auth.updateUser({ password });
+
+    if (error) throw error;
+
+    showMessage("Your password has been updated. You can now use your new password.", "success");
+    showForm("login");
+  });
+
+  function showSignedIn() {
+    document.getElementById("loginForm").classList.add("hidden");
+    document.getElementById("signupForm").classList.add("hidden");
+    document.getElementById("resetForm").classList.add("hidden");
+    document.getElementById("newPasswordForm").classList.add("hidden");
+    document.getElementById("authTabs").classList.add("hidden");
+    document.getElementById("signedInPanel").classList.remove("hidden");
+    document.getElementById("pageTitle").textContent = "You're signed in";
+    document.getElementById("pageDescription").textContent = "Your CREOVA AI account is active.";
+  }
+
+  document.getElementById("logoutButton").addEventListener("click", async () => {
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+      showMessage(error.message, "error");
+      return;
+    }
+
+    showForm("login");
+    showMessage("You have been logged out.", "success");
+  });
+
+  supabaseClient.auth.onAuthStateChange((event) => {
+    if (event === "PASSWORD_RECOVERY") {
+      showForm("newPassword");
+    }
+  });
+
+  supabaseClient.auth.getSession().then(({ data, error }) => {
+    if (error) {
+      showMessage(error.message, "error");
+      return;
+    }
+
+    if (data.session) {
+      showSignedIn();
+    }
+  });
+
+})();
+</script>
+
+</body>
+</html>
+```
