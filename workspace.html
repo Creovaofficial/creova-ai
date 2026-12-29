@@ -6,13 +6,11 @@
     <title>CREOVA AI - Workspace</title>
     <link rel="stylesheet" href="workspace.css">
 </head>
-
 <body>
 
 <div class="app-container">
 
-    <!-- SIDEBAR -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebar">
 
         <div class="brand">
             <div class="brand-logo">C</div>
@@ -22,34 +20,21 @@
             </div>
         </div>
 
-        <button class="new-chat" id="newChat">
-            + New Chat
-        </button>
+        <button class="new-chat" id="newChat">＋ New Chat</button>
 
         <p class="section-title">AI WORKSPACE</p>
 
         <nav class="menu">
-
             <button class="active" data-tool="AI Assistant">✦ AI Assistant</button>
-
             <button data-tool="Website Creator">▣ Website Creator</button>
-
             <button data-tool="Content Creator">✎ Content Creator</button>
-
             <button data-tool="Business Assistant">◈ Business Assistant</button>
-
             <button data-tool="Image & Design Studio">▧ Image & Design Studio</button>
-
             <button data-tool="Writing Studio">≡ Writing Studio</button>
-
             <button data-tool="Coding Assistant">⌘ Coding Assistant</button>
-
             <button data-tool="Documents & Files">▤ Documents & Files</button>
-
             <button data-tool="Presentation Maker">▥ Presentation Maker</button>
-
             <button data-tool="Study Assistant">◎ Study Assistant</button>
-
         </nav>
 
         <p class="section-title">RECENT CHATS</p>
@@ -67,29 +52,19 @@
             </div>
 
             <a href="login.html">Account Settings</a>
-
-            <a href="founder-login.html">Founder Login</a>
-
             <a href="index.html">← Back to Homepage</a>
 
         </div>
 
     </aside>
 
-
-    <!-- MAIN WORKSPACE -->
     <main class="main-content">
 
         <header class="topbar">
-
             <button id="menuToggle" class="menu-toggle">☰</button>
-
             <h3 id="currentTool">✦ AI Assistant</h3>
-
             <div class="profile-icon">C</div>
-
         </header>
-
 
         <section class="workspace">
 
@@ -99,7 +74,8 @@
 
                 <p class="welcome-label">WELCOME TO YOUR AI WORKSPACE</p>
 
-                <h1>What would you like<br>
+                <h1>
+                    What would you like<br>
                     <span>to create today?</span>
                 </h1>
 
@@ -107,7 +83,6 @@
                     Ask questions, explore ideas, build websites,
                     create content and bring your imagination to life.
                 </p>
-
 
                 <div class="quick-tools">
 
@@ -135,12 +110,8 @@
 
             </div>
 
-
-            <!-- CHAT MESSAGES -->
             <div id="messages" class="messages"></div>
 
-
-            <!-- MESSAGE BOX -->
             <div class="composer-area">
 
                 <div id="filePreview"></div>
@@ -155,7 +126,7 @@
                         accept=".pdf,.doc,.docx,.txt,.csv,.png,.jpg,.jpeg,.webp"
                     >
 
-                    <button type="button" id="attachButton">
+                    <button type="button" id="attachButton" title="Attach a file">
                         ＋
                     </button>
 
@@ -165,7 +136,14 @@
                         rows="1"
                     ></textarea>
 
-                    <button type="submit" class="send-button">
+                    <button
+                        type="button"
+                        id="voiceButton"
+                        title="Speak your message"
+                        aria-label="Voice input"
+                    >🎙</button>
+
+                    <button type="submit" class="send-button" title="Send message">
                         ↑
                     </button>
 
