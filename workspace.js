@@ -1,5 +1,5 @@
 // ========================================
-// CREOVA AI - WORKSPACE JAVASCRIPT
+// CREOVA AI - WORKSPACE
 // ========================================
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -14,27 +14,30 @@ document.addEventListener("DOMContentLoaded", () => {
     const fileInput = document.getElementById("fileInput");
     const attachButton = document.getElementById("attachButton");
     const filePreview = document.getElementById("filePreview");
+    const voiceButton = document.getElementById("voiceButton");
     const menuToggle = document.getElementById("menuToggle");
     const upgradeButton = document.getElementById("upgradeButton");
 
     let selectedFiles = [];
+    let recognition = null;
+    let listening = false;
 
-    // Show a temporary notification
     function notify(message) {
         alert(message);
     }
 
-    // Add a message to the chat
+    // ADD CHAT MESSAGE
+
     function addMessage(text, sender) {
         const message = document.createElement("div");
-        message.className = sender === "user"
-            ? "message user-message"
-            : "message assistant-message";
 
-        const content = document.createElement("p");
-        content.textContent = text;
+        message.className =
+            sender === "user"
+                ? "message user"
+                : "message assistant";
 
-        message.appendChild(content);
+        message.textContent = text;
+
         messages.appendChild(message);
 
         messages.style.display = "flex";
@@ -43,11 +46,14 @@ document.addEventListener("DOMContentLoaded", () => {
         messages.scrollTop = messages.scrollHeight;
     }
 
-    // Start a new chat
+    // NEW CHAT
+
     if (newChat) {
         newChat.addEventListener("click", () => {
+
             messages.innerHTML = "";
             messages.style.display = "none";
+
             welcomeScreen.style.display = "block";
 
             messageInput.value = "";
@@ -55,14 +61,24 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (fileInput) fileInput.value = "";
             if (filePreview) filePreview.innerHTML = "";
+
+            if (recognition && listening) {
+                recognition.stop();
+            }
+
         });
     }
 
-    // Switch between AI tools
+    // CHANGE AI TOOL
+
     toolButtons.forEach(button => {
+
         button.addEventListener("click", () => {
 
-            toolButtons.forEach(item => item.classList.remove("active"));
+            toolButtons.forEach(item => {
+                item.classList.remove("active");
+            });
+
             button.classList.add("active");
 
             const toolName = button.dataset.tool;
@@ -71,65 +87,198 @@ document.addEventListener("DOMContentLoaded", () => {
                 currentTool.textContent = toolName;
             }
 
-            if (messageInput) {
-                messageInput.placeholder =
-                    `Ask CREOVA AI about ${toolName}...`;
-            }
+            messageInput.placeholder =
+                `Ask CREOVA AI about ${toolName}...`;
 
-            if (window.innerWidth <= 768) {
-                document.querySelector(".sidebar")?.classList.remove("open");
-            }
+            document.getElementById("sidebar")
+                ?.classList.remove("open");
+
         });
+
     });
 
-    // Quick tool cards
+    // QUICK PROMPTS
+
     document.querySelectorAll("[data-prompt]").forEach(button => {
+
         button.addEventListener("click", () => {
+
             messageInput.value = button.dataset.prompt;
             messageInput.focus();
+
         });
+
     });
 
-    // Open file selector
+    // FILE ATTACHMENT
+
     if (attachButton && fileInput) {
+
         attachButton.addEventListener("click", () => {
             fileInput.click();
         });
+
     }
 
-    // Display selected files
     if (fileInput) {
+
         fileInput.addEventListener("change", () => {
+
             selectedFiles = Array.from(fileInput.files);
 
-            if (filePreview) {
-                filePreview.innerHTML = "";
+            filePreview.innerHTML = "";
 
-                selectedFiles.forEach(file => {
-                    const item = document.createElement("div");
-                    item.className = "file-chip";
-                    item.textContent = "📎 " + file.name;
-                    filePreview.appendChild(item);
-                });
-            }
+            selectedFiles.forEach(file => {
+
+                const item = document.createElement("div");
+
+                item.className = "file-chip";
+                item.textContent = "📎 " + file.name;
+
+                filePreview.appendChild(item);
+
+            });
+
         });
+
     }
 
-    // Send a message
+    // VOICE INPUT
+
+    if (voiceButton) {
+
+        const SpeechRecognition =
+            window.SpeechRecognition ||
+            window.webkitSpeechRecognition;
+
+        if (!SpeechRecognition) {
+
+            voiceButton.addEventListener("click", () => {
+
+                notify(
+                    "Voice input is not supported by this browser. Please try Google Chrome or Microsoft Edge."
+                );
+
+            });
+
+        } else {
+
+            recognition = new SpeechRecognition();
+
+            recognition.lang = "en-NG";
+            recognition.continuous = false;
+            recognition.interimResults = true;
+
+            voiceButton.addEventListener("click", () => {
+
+                if (listening) {
+                    recognition.stop();
+                    return;
+                }
+
+                try {
+
+                    recognition.start();
+
+                } catch (error) {
+
+                    notify(
+                        "Please wait a moment and try the microphone again."
+                    );
+
+                }
+
+            });
+
+            recognition.onstart = () => {
+
+                listening = true;
+
+                voiceButton.classList.add("listening");
+                voiceButton.textContent = "🔴";
+
+                messageInput.placeholder =
+                    "Listening... Speak now";
+
+            };
+
+            recognition.onresult = (event) => {
+
+                let spokenText = "";
+
+                for (
+                    let i = event.resultIndex;
+                    i < event.results.length;
+                    i++
+                ) {
+
+                    spokenText += event.results[i][0].transcript;
+
+                }
+
+                messageInput.value = spokenText;
+                messageInput.focus();
+
+            };
+
+            recognition.onend = () => {
+
+                listening = false;
+
+                voiceButton.classList.remove("listening");
+                voiceButton.textContent = "🎙";
+
+                messageInput.placeholder =
+                    "Message CREOVA AI...";
+
+            };
+
+            recognition.onerror = (event) => {
+
+                listening = false;
+
+                voiceButton.classList.remove("listening");
+                voiceButton.textContent = "🎙";
+
+                if (
+                    event.error !== "no-speech" &&
+                    event.error !== "aborted"
+                ) {
+
+                    notify(
+                        "Microphone problem. Please check your browser microphone permission."
+                    );
+
+                }
+
+            };
+
+        }
+
+    }
+
+    // SEND MESSAGE
+
     if (chatForm) {
+
         chatForm.addEventListener("submit", event => {
+
             event.preventDefault();
 
             const userText = messageInput.value.trim();
 
             if (!userText && selectedFiles.length === 0) {
-                notify("Please enter a message or select a file.");
+
+                notify("Please type a message or select a file.");
+
                 return;
+
             }
 
             let displayText = userText;
 
             if (selectedFiles.length > 0) {
+
                 const filenames = selectedFiles
                     .map(file => file.name)
                     .join(", ");
@@ -137,43 +286,56 @@ document.addEventListener("DOMContentLoaded", () => {
                 displayText +=
                     (displayText ? "\n" : "") +
                     "Selected files: " + filenames;
+
             }
 
             addMessage(displayText, "user");
 
             messageInput.value = "";
+
             selectedFiles = [];
 
-            if (fileInput) fileInput.value = "";
-            if (filePreview) filePreview.innerHTML = "";
+            fileInput.value = "";
+            filePreview.innerHTML = "";
 
             setTimeout(() => {
+
                 addMessage(
-                    "Welcome to CREOVA AI! Your workspace is ready. " +
-                    "The AI engine is not connected yet. We will activate " +
-                    "real AI responses, file analysis and other features " +
-                    "when the secure backend is connected.",
+                    "Welcome to CREOVA AI! Your workspace is ready. The real AI engine and file analysis service are not connected yet. They will be activated when we complete the secure backend integration.",
                     "assistant"
                 );
-            }, 600);
+
+            }, 500);
+
         });
+
     }
 
-    // Mobile sidebar menu
+    // MOBILE MENU
+
     if (menuToggle) {
+
         menuToggle.addEventListener("click", () => {
-            document.querySelector(".sidebar")?.classList.toggle("open");
+
+            document.getElementById("sidebar")
+                ?.classList.toggle("open");
+
         });
+
     }
 
-    // Upgrade button
+    // UPGRADE BUTTON
+
     if (upgradeButton) {
+
         upgradeButton.addEventListener("click", () => {
+
             notify(
-                "CREOVA AI subscription plans will be activated " +
-                "after payment integration is completed."
+                "CREOVA AI subscription plans will be activated after payment integration is completed."
             );
+
         });
+
     }
 
     console.log("CREOVA AI workspace loaded successfully.");
