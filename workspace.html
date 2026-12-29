@@ -1,165 +1,240 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0b1020">
-  <title>CREOVA AI — Workspace</title>
-  <link rel="stylesheet" href="workspace.css">
-</head>
-<body>
+\<!DOCTYPE html>
 
-<div class="app-shell">
+\<html lang="en"> \<head>   \<meta charset="UTF-8">   \<meta name="viewport" content="width=device-width, initial-scale=1.0">   \<meta name="theme-color" content="#080b16">   \<title>CREOVA AI — Your AI Workspace\</title>   \<link rel="stylesheet" href="workspace.css"> \</head> \<body>
 
-  <aside class="sidebar" id="sidebar">
-    <a class="brand" href="index.html">
-      <span class="brand-icon">C</span>
-      <span>CREOVA <b>AI</b></span>
-    </a>
+\<div class="app-shell">
 
-    <button class="new-chat" id="newChat">
-      <span>＋</span> New Chat
-    </button>
+&#x20; \<aside class="sidebar" id="sidebar">
+&#x20;   \<div class="brand">
+&#x20;     \<div class="brand-icon">C\</div>
+&#x20;     \<div>
+&#x20;       \<h2>CREOVA\<span> AI\</span>\</h2>
+&#x20;       \<small>Create Without Limits.\</small>
+&#x20;     \</div>
+&#x20;     \<button class="close-sidebar" id="closeSidebar">×\</button>
+&#x20;   \</div>
 
-    <div class="side-label">YOUR WORKSPACE</div>
+```
+<button class="new-chat" id="newChat">＋ <span>New Chat</span></button>
 
-    <nav class="tool-list" id="toolList">
-      <button class="tool-link active" data-tool="AI Assistant">
-        <span class="tool-icon">✧</span> AI Assistant
-      </button>
-      <button class="tool-link" data-tool="Website Creator">
-        <span class="tool-icon">⌘</span> Website Creator
-      </button>
-      <button class="tool-link" data-tool="Content Creator">
-        <span class="tool-icon">✎</span> Content Creator
-      </button>
-      <button class="tool-link" data-tool="Business Assistant">
-        <span class="tool-icon">▦</span> Business Assistant
-      </button>
-      <button class="tool-link" data-tool="Image & Design Studio">
-        <span class="tool-icon">◇</span> Image & Design Studio
-      </button>
-      <button class="tool-link" data-tool="Writing Studio">
-        <span class="tool-icon">▤</span> Writing Studio
-      </button>
-      <button class="tool-link" data-tool="Coding Assistant">
-        <span class="tool-icon">&lt;/&gt;</span> Coding Assistant
-      </button>
-      <button class="tool-link" data-tool="Documents & Files">
-        <span class="tool-icon">▧</span> Documents & Files
-      </button>
-      <button class="tool-link" data-tool="Presentation Maker">
-        <span class="tool-icon">▣</span> Presentation Maker
-      </button>
-      <button class="tool-link" data-tool="Study Assistant">
-        <span class="tool-icon">◎</span> Study Assistant
-      </button>
-    </nav>
+<div class="side-label">WORKSPACE</div>
+<button class="nav-item active" data-view="home">⌂ <span>AI Home</span></button>
+<button class="nav-item" data-view="assistant">✦ <span>AI Assistant</span></button>
 
-    <div class="sidebar-bottom">
-      <div class="plan-card">
-        <span class="plan-label">YOUR PLAN</span>
-        <strong>Free Plan</strong>
-        <a href="#" id="upgradeButton">Explore upgrades →</a>
-      </div>
+<div class="side-label">SPECIALIST STUDIOS</div>
+<button class="nav-item" data-view="website">▣ <span>Website Creator</span></button>
+<button class="nav-item" data-view="content">✎ <span>Content Creator</span></button>
+<button class="nav-item" data-view="business">◈ <span>Business Assistant</span></button>
+<button class="nav-item" data-view="design">✧ <span>Image & Design Studio</span></button>
+<button class="nav-item" data-view="writing">▤ <span>Writing Studio</span></button>
+<button class="nav-item" data-view="coding">⌘ <span>Coding Assistant</span></button>
+<button class="nav-item" data-view="documents">▧ <span>Documents & Files</span></button>
+<button class="nav-item" data-view="presentation">▥ <span>Presentation Maker</span></button>
+<button class="nav-item" data-view="study">◉ <span>Study Assistant</span></button>
 
-      <a class="side-bottom-link" href="index.html">⌂ Back to Homepage</a>
+<div class="sidebar-bottom">
+  <div class="plan-card">
+    <div class="plan-top">
+      <span>YOUR PLAN</span>
+      <span class="plan-badge">FREE</span>
+    </div>
+    <h3>Explore CREOVA AI</h3>
+    <p>Unlock more possibilities with an upgraded plan.</p>
+    <button id="upgradeButton">Explore Plans →</button>
+  </div>
 
-      <div class="founder-card">
-        <div class="founder-mark">C</div>
-        <div>
-          <strong>CREOVA AI</strong>
-          <span>Founded by Joshua Ifeanyi James</span>
-          <small>Create Without Limits.</small>
+  <button class="bottom-link" id="settingsButton">⚙ <span>Account Settings</span></button>
+  <a class="bottom-link" href="index.html">↗ <span>Back to Website</span></a>
+</div>
+```
+
+&#x20; \</aside>
+
+&#x20; \<main class="main-area">
+
+```
+<header class="topbar">
+  <button class="menu-button" id="menuButton">☰</button>
+  <div class="breadcrumb">CREOVA AI <span>/</span> <strong id="breadcrumbTitle">AI Home</strong></div>
+  <div class="topbar-right">
+    <span class="online-status"><i></i> Workspace</span>
+    <div class="profile-avatar">U</div>
+  </div>
+</header>
+
+<section class="content-area">
+
+  <div id="homeView" class="view active-view">
+    <div class="welcome-section">
+      <div class="welcome-tag"><span>✦</span> YOUR INTELLIGENT CREATIVE SPACE</div>
+      <h1>What will you <span>create today?</span></h1>
+      <p>Think bigger. Work smarter. Create without limits.<br>
+      Your ideas deserve powerful tools.</p>
+    </div>
+
+    <div class="home-composer">
+      <textarea id="homePrompt" placeholder="Ask CREOVA AI anything. What would you like to create?"></textarea>
+      <div class="composer-bottom">
+        <div class="composer-tools">
+          <label class="attach-button" for="homeFile">＋ <span>Attach</span></label>
+          <input type="file" id="homeFile" hidden>
+          <span id="homeFileName" class="file-name"></span>
+        </div>
+        <div class="composer-actions">
+          <button class="icon-button voice-button" id="homeVoice" title="Voice input">🎙</button>
+          <button class="send-button" id="homeSend">Send ↑</button>
         </div>
       </div>
     </div>
-  </aside>
 
-  <main class="main-area">
+    <div class="suggestion-row">
+      <button class="suggestion" data-prompt="Help me build a professional website">🌐 Build a website</button>
+      <button class="suggestion" data-prompt="Help me create a business plan">💼 Create a business plan</button>
+      <button class="suggestion" data-prompt="Help me write an engaging social media post">✍ Create content</button>
+      <button class="suggestion" data-prompt="Help me understand a difficult topic">🎓 Learn something</button>
+    </div>
 
-    <header class="topbar">
-      <button class="mobile-menu" id="mobileMenu" aria-label="Open menu">☰</button>
-      <div class="topbar-title">
-        <span class="online-dot"></span>
-        CREOVA AI Workspace
+    <div class="section-heading">
+      <div>
+        <h2>Explore your AI studios</h2>
+        <p>Dedicated workspaces for different kinds of work.</p>
       </div>
-      <a class="profile-button" href="login.html">My Account</a>
-    </header>
+    </div>
 
-    <section class="workspace-content">
+    <div class="studio-grid">
+      <button class="studio-card" data-view="website">
+        <div class="studio-icon purple">▣</div>
+        <h3>Website Creator</h3>
+        <p>Plan, design and build professional websites and web experiences.</p>
+        <span>Explore studio ↗</span>
+      </button>
 
-      <div class="welcome-area" id="welcomeArea">
-        <div class="welcome-badge">YOUR CREATIVE SPACE</div>
-        <h1>Create without <span>limits.</span></h1>
-        <p>Welcome to CREOVA AI. What would you like to work on today?</p>
+      <button class="studio-card" data-view="content">
+        <div class="studio-icon orange">✎</div>
+        <h3>Content Creator</h3>
+        <p>Create captions, scripts, campaigns and social media content.</p>
+        <span>Explore studio ↗</span>
+      </button>
 
-        <div class="quick-tools">
-          <button class="quick-card" data-tool="Website Creator">
-            <span class="quick-icon">⌘</span>
-            <strong>Build a website</strong>
-            <small>Plan and create websites</small>
-          </button>
+      <button class="studio-card" data-view="business">
+        <div class="studio-icon green">◈</div>
+        <h3>Business Assistant</h3>
+        <p>Develop ideas, business plans, strategies and growth plans.</p>
+        <span>Explore studio ↗</span>
+      </button>
 
-          <button class="quick-card" data-tool="Content Creator">
-            <span class="quick-icon">✎</span>
-            <strong>Create content</strong>
-            <small>Posts, scripts and campaigns</small>
-          </button>
+      <button class="studio-card" data-view="design">
+        <div class="studio-icon pink">✧</div>
+        <h3>Image & Design Studio</h3>
+        <p>Explore visual concepts, branding, logos and creative designs.</p>
+        <span>Explore studio ↗</span>
+      </button>
 
-          <button class="quick-card" data-tool="Business Assistant">
-            <span class="quick-icon">▦</span>
-            <strong>Grow a business</strong>
-            <small>Ideas, planning and strategy</small>
-          </button>
+      <button class="studio-card" data-view="writing">
+        <div class="studio-icon blue">▤</div>
+        <h3>Writing Studio</h3>
+        <p>Write, edit and improve professional documents and stories.</p>
+        <span>Explore studio ↗</span>
+      </button>
 
-          <button class="quick-card" data-tool="Image & Design Studio">
-            <span class="quick-icon">◇</span>
-            <strong>Design something</strong>
-            <small>Creative design workflows</small>
-          </button>
+      <button class="studio-card" data-view="coding">
+        <div class="studio-icon cyan">⌘</div>
+        <h3>Coding Assistant</h3>
+        <p>Learn programming, develop applications and solve code problems.</p>
+        <span>Explore studio ↗</span>
+      </button>
+
+      <button class="studio-card" data-view="documents">
+        <div class="studio-icon yellow">▧</div>
+        <h3>Documents & Files</h3>
+        <p>Organise, create and analyse your documents and files.</p>
+        <span>Explore studio ↗</span>
+      </button>
+
+      <button class="studio-card" data-view="presentation">
+        <div class="studio-icon purple">▥</div>
+        <h3>Presentation Maker</h3>
+        <p>Plan and create clear, professional presentations.</p>
+        <span>Explore studio ↗</span>
+      </button>
+
+      <button class="studio-card" data-view="study">
+        <div class="studio-icon green">◉</div>
+        <h3>Study Assistant</h3>
+        <p>Understand topics, practise questions and improve your learning.</p>
+        <span>Explore studio ↗</span>
+      </button>
+    </div>
+
+    <div class="platform-note">
+      <span>✦</span>
+      <div><strong>One platform. Many possibilities.</strong>
+      <p>CREOVA AI brings your creative and productivity tools together in one workspace.</p></div>
+    </div>
+  </div>
+
+  <div id="studioView" class="view">
+    <div class="studio-page">
+      <button class="back-button" id="backHome">← Back to AI Home</button>
+      <div class="studio-page-icon" id="studioPageIcon">✦</div>
+      <div class="welcome-tag">CREOVA AI SPECIALIST WORKSPACE</div>
+      <h1 id="studioPageTitle">Your Studio</h1>
+      <p id="studioPageDescription"></p>
+      <div class="development-card">
+        <div class="development-symbol">✦</div>
+        <h2>Your dedicated workspace</h2>
+        <p>This studio is part of the CREOVA AI platform. Its specialist tools and AI capabilities are being connected and developed.</p>
+        <span class="development-status">STUDIO SETUP IN PROGRESS</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="chatView" class="view">
+    <div class="chat-heading">
+      <div class="welcome-tag">CREOVA AI ASSISTANT</div>
+      <h1>Let's work on your idea.</h1>
+      <p>Ask a question, explore an idea or get help with a task.</p>
+    </div>
+    <div id="chatMessages" class="chat-messages"></div>
+    <div class="chat-composer">
+      <textarea id="chatPrompt" placeholder="Message CREOVA AI..." rows="2"></textarea>
+      <div class="composer-bottom">
+        <label class="attach-button" for="chatFile">＋ Attach file</label>
+        <input type="file" id="chatFile" hidden>
+        <span id="chatFileName" class="file-name"></span>
+        <div class="composer-actions">
+          <button class="icon-button" id="chatVoice">🎙</button>
+          <button class="send-button" id="chatSend">Send ↑</button>
         </div>
       </div>
+    </div>
+    <p class="disclaimer">CREOVA AI preview interface. Live AI responses and file analysis require backend connection.</p>
+  </div>
 
-      <div class="chat-area" id="chatArea" aria-live="polite">
-        <div class="chat-heading" id="chatHeading">AI Assistant</div>
-        <div class="messages" id="messages"></div>
+  <div id="settingsView" class="view">
+    <div class="settings-page">
+      <div class="welcome-tag">YOUR ACCOUNT</div>
+      <h1>Account Settings</h1>
+      <p>Manage your CREOVA AI account and workspace.</p>
+      <div class="settings-card">
+        <h3>Account information</h3>
+        <p>Your account profile and security settings will appear here.</p>
       </div>
-
-      <div class="composer-area">
-        <div class="attachment-preview" id="attachmentPreview"></div>
-
-        <form class="composer" id="chatForm">
-          <label class="attach-button" title="Attach a file">
-            ＋
-            <input type="file" id="fileInput" hidden multiple>
-          </label>
-
-          <textarea
-            id="messageInput"
-            rows="1"
-            placeholder="Message CREOVA AI..."
-            aria-label="Write a message"
-          ></textarea>
-
-          <button type="button" class="voice-button" id="voiceButton" title="Voice input">
-            🎙
-          </button>
-
-          <button type="submit" class="send-button" aria-label="Send message">
-            ↑
-          </button>
-        </form>
-
-        <p class="composer-note">
-          CREOVA AI is developing its specialist tools. Connect an AI service for live AI responses.
-        </p>
+      <div class="settings-card">
+        <h3>Subscription</h3>
+        <p>Current plan: <strong>Free</strong></p>
+        <button class="send-button" id="settingsUpgrade">Explore Plans</button>
       </div>
+      <div class="settings-card">
+        <h3>Security</h3>
+        <p>Account security and sign-out controls will be connected here.</p>
+      </div>
+    </div>
+  </div>
 
-    </section>
-  </main>
-</div>
+</section>
+```
 
-<script src="workspace.js"></script>
-</body>
-</html>
+&#x20; \</main> \</div>
+
+\<div class="mobile-overlay" id="mobileOverlay">\</div> \<script src="workspace.js">\</script> \</body> \</html>
