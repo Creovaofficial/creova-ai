@@ -291,6 +291,285 @@
 
 <script>
 (function () {
+    "use strict";
+
+    const message = document.getElementById("authMessage");
+
+    const WORKSPACE_URL = window.location.origin + "/workspace.html";
+    const LOGIN_URL = window.location.origin + "/login.html";
+
+    let recoveryMode = window.location.hash.includes("type=recovery");
+
+    function showMessage(text, type) {
+        message.textContent = text;
+        message.className = "auth-message " + type;
+    }
+
+    function clearMessage() {
+        message.textContent = "";
+        message.className = "auth-message";
+    }
+
+    function friendlyError(error) {
+        const text = (error.message || "").toLowerCase();
+
+        if (
+            text.includes("invalid login credentials") ||
+            text.includes("invalid email or password") ||
+            text.includes("user not found")
+        ) {
+            return "We couldn't sign you in with those details. Please check your email and password and try again.";
+        }
+
+        if (
+            text.includes("network") ||
+            text.includes("fetch") ||
+            text.includes("connection")
+        ) {
+            return "We're having trouble connecting. Please check your internet connection and try again.";
+        }
+
+        if (text.includes("password should be at least")) {
+            return "Your password must contain at least 8 characters.";
+        }
+
+        if (text.includes("email not confirmed")) {
+            return "Please verify your email address before signing in. Check your inbox for the confirmation email.";
+        }
+
+        return "Something went wrong. Please check your details and try again.";
+    }
+
+    function showForm(name) {
+        document.getElementById("loginForm").classList.toggle("hidden", name !== "login");
+        document.getElementById("signupForm").classList.toggle("hidden", name !== "signup");
+        document.getElementById("resetForm").classList.toggle("hidden", name !== "reset");
+        document.getElementById("newPasswordForm").classList.toggle("hidden", name !== "newPassword");
+
+        document.getElementById("authTabs").classList.toggle(
+            "hidden",
+            name === "reset" || name === "newPassword"
+        );
+
+        document.getElementById("loginTab").classList.toggle("active", name === "login");
+        document.getElementById("signupTab").classList.toggle("active", name === "signup");
+
+        document.getElementById("pageTitle").textContent =
+            name === "signup" ? "Create your account" :
+            name === "reset" ? "Reset your password" :
+            name === "newPassword" ? "Choose a new password" :
+            "Welcome back";
+
+        document.getElementById("pageDescription").textContent =
+            name === "signup"
+                ? "Join CREOVA AI and create without limits."
+                : name === "reset"
+                ? "We'll email you a password reset link."
+                : name === "newPassword"
+                ? "Enter a new password for your account."
+                : "Sign in to access your CREOVA AI account.";
+
+        clearMessage();
+    }
+
+    const config = window.CREOVA_CONFIG;
+
+    if (
+        !config ||
+        !config.SUPABASE_URL ||
+        !config.SUPABASE_PUBLISHABLE_KEY ||
+        !window.supabase
+    ) {
+        showMessage(
+            "We're unable to connect to CREOVA AI accounts right now. Please try again later.",
+            "error"
+        );
+        return;
+    }
+
+    const supabaseClient = window.supabase.createClient(
+        config.SUPABASE_URL.trim(),
+        config.SUPABASE_PUBLISHABLE_KEY.trim()
+    );
+
+    function enterWorkspace() {
+        showMessage(
+            "Welcome to CREOVA AI! Your workspace is opening.",
+            "success"
+        );
+
+        window.location.replace(WORKSPACE_URL);
+    }
+
+    function handleSubmit(formId, buttonId, action) {
+        const form = document.getElementById(formId);
+        const button = document.getElementById(buttonId);
+
+        form.addEventListener("submit", async function (event) {
+            event.preventDefault();
+            clearMessage();
+
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            button.disabled = true;
+
+            try {
+                await action();
+            } catch (error) {
+                showMessage(friendlyError(error), "error");
+            } finally {
+                button.disabled = false;
+            }
+        });
+    }
+
+    // FORM NAVIGATION
+
+    document.getElementById("loginTab").addEventListener("click", function () {
+        showForm("login");
+    });
+
+    document.getElementById("signupTab").addEventListener("click", function () {
+        showForm("signup");
+    });
+
+    document.getElementById("forgotPassword").addEventListener("click", function () {
+        showForm("reset");
+    });
+
+    document.getElementById("backToLogin").addEventListener("click", function () {
+        showForm("login");
+    });
+
+    // CREATE ACCOUNT
+
+    handleSubmit("signupForm", "signupButton", async function () {
+        const fullName = document.getElementById("fullName").value.trim();
+        const email = document.getElementById("signupEmail").value.trim();
+        const password = document.getElementById("signupPassword").value;
+
+        if (password.length < 8) {
+            throw new Error("Password should be at least 8 characters.");
+        }
+
+        const { data, error } = await supabaseClient.auth.signUp({
+            email: email,
+            password: password,
+            options: {
+                data: {
+                    full_name: fullName
+                },
+                emailRedirectTo: WORKSPACE_URL
+            }
+        });
+
+        if (error) throw error;
+
+        if (data.session) {
+            enterWorkspace();
+        } else {
+            showForm("login");
+
+            showMessage(
+                "Your account has been created successfully! Please check your email and confirm your address before signing in.",
+                "success"
+            );
+        }
+    });
+
+    // LOGIN
+
+    handleSubmit("loginForm", "loginButton", async function () {
+        const email = document.getElementById("loginEmail").value.trim();
+        const password = document.getElementById("loginPassword").value;
+
+        const { error } = await supabaseClient.auth.signInWithPassword({
+            email: email,
+            password: password
+        });
+
+        if (error) throw error;
+
+        enterWorkspace();
+    });
+
+    // PASSWORD RESET EMAIL
+
+    handleSubmit("resetForm", "resetButton", async function () {
+        const email = document.getElementById("resetEmail").value.trim();
+
+        const { error } = await supabaseClient.auth.resetPasswordForEmail(
+            email,
+            {
+                redirectTo: LOGIN_URL
+            }
+        );
+
+        if (error) throw error;
+
+        showMessage(
+            "If an account exists for that email, a password reset link has been sent.",
+            "success"
+        );
+    });
+
+    // UPDATE PASSWORD
+
+    handleSubmit("newPasswordForm", "newPasswordButton", async function () {
+        const password = document.getElementById("newPassword").value;
+
+        if (password.length < 8) {
+            throw new Error("Password should be at least 8 characters.");
+        }
+
+        const { error } = await supabaseClient.auth.updateUser({
+            password: password
+        });
+
+        if (error) throw error;
+
+        recoveryMode = false;
+
+        showForm("login");
+
+        showMessage(
+            "Your password has been updated successfully. You can now sign in with your new password.",
+            "success"
+        );
+    });
+
+    // EMAIL PASSWORD-RECOVERY HANDLING
+
+    supabaseClient.auth.onAuthStateChange(function (event) {
+        if (event === "PASSWORD_RECOVERY") {
+            recoveryMode = true;
+            showForm("newPassword");
+
+            showMessage(
+                "Please choose a new password for your account.",
+                "success"
+            );
+        }
+    });
+
+    // DO NOT AUTOMATICALLY REDIRECT AN EXISTING SESSION.
+    // CUSTOMERS MUST USE THE LOGIN FORM.
+
+    if (recoveryMode) {
+        showForm("newPassword");
+    } else {
+        showForm("login");
+    }
+
+})();
+</script>
+<script src="config.js"></script>
+
+<script>
+(function () {
 
   const message = document.getElementById("authMessage");
 
