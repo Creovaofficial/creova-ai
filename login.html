@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -139,6 +138,7 @@
     <div class="section-tag">YOUR CREOVA AI WORKSPACE</div>
 
     <h1 id="pageTitle">Welcome back</h1>
+
     <p class="muted" id="pageDescription">
       Sign in to access your CREOVA AI account.
     </p>
@@ -147,14 +147,18 @@
       <button type="button" id="loginTab" class="active">
         Login
       </button>
+
       <button type="button" id="signupTab">
         Create account
       </button>
     </div>
 
+    <!-- LOGIN FORM -->
+
     <form id="loginForm" class="auth-form">
 
       <label for="loginEmail">Email address</label>
+
       <input
         id="loginEmail"
         type="email"
@@ -164,6 +168,7 @@
       >
 
       <label for="loginPassword">Password</label>
+
       <input
         id="loginPassword"
         type="password"
@@ -179,11 +184,15 @@
       <div class="auth-links">
         <a id="forgotPassword">Forgot your password?</a>
       </div>
+
     </form>
+
+    <!-- SIGNUP FORM -->
 
     <form id="signupForm" class="auth-form hidden">
 
       <label for="fullName">Full name</label>
+
       <input
         id="fullName"
         type="text"
@@ -193,6 +202,7 @@
       >
 
       <label for="signupEmail">Email address</label>
+
       <input
         id="signupEmail"
         type="email"
@@ -202,6 +212,7 @@
       >
 
       <label for="signupPassword">Create password</label>
+
       <input
         id="signupPassword"
         type="password"
@@ -214,11 +225,15 @@
       <button type="submit" id="signupButton">
         Create my account
       </button>
+
     </form>
+
+    <!-- PASSWORD RESET FORM -->
 
     <form id="resetForm" class="auth-form hidden">
 
       <label for="resetEmail">Your account email</label>
+
       <input
         id="resetEmail"
         type="email"
@@ -234,11 +249,15 @@
       <div class="auth-links">
         <a id="backToLogin">Back to login</a>
       </div>
+
     </form>
+
+    <!-- NEW PASSWORD FORM -->
 
     <form id="newPasswordForm" class="auth-form hidden">
 
       <label for="newPassword">New password</label>
+
       <input
         id="newPassword"
         type="password"
@@ -250,18 +269,14 @@
       <button type="submit" id="newPasswordButton">
         Update password
       </button>
+
     </form>
 
-    <div id="signedInPanel" class="hidden">
-      <p>You are signed in to CREOVA AI.</p>
-      <button type="button" id="logoutButton" class="button primary wide">
-        Log out
-      </button>
-      <p><a href="index.html">Return to CREOVA AI homepage</a></p>
+    <div id="authMessage"
+         class="auth-message"
+         role="status"
+         aria-live="polite">
     </div>
-
-    <div id="authMessage" class="auth-message" role="status"
-         aria-live="polite"></div>
 
     <p class="auth-note">
       By creating an account, you agree to use CREOVA AI responsibly.
@@ -276,7 +291,17 @@
 
 <script>
 (function () {
+
   const message = document.getElementById("authMessage");
+
+  const WORKSPACE_URL =
+    window.location.origin + "/workspace.html";
+
+  const LOGIN_URL =
+    window.location.origin + "/login.html";
+
+  let recoveryMode =
+    window.location.hash.includes("type=recovery");
 
   function showMessage(text, type) {
     message.textContent = text;
@@ -289,15 +314,30 @@
   }
 
   function showForm(name) {
-    document.getElementById("loginForm").classList.toggle("hidden", name !== "login");
-    document.getElementById("signupForm").classList.toggle("hidden", name !== "signup");
-    document.getElementById("resetForm").classList.toggle("hidden", name !== "reset");
-    document.getElementById("newPasswordForm").classList.toggle("hidden", name !== "newPassword");
-    document.getElementById("signedInPanel").classList.add("hidden");
-    document.getElementById("authTabs").classList.toggle("hidden", name === "reset" || name === "newPassword");
 
-    document.getElementById("loginTab").classList.toggle("active", name === "login");
-    document.getElementById("signupTab").classList.toggle("active", name === "signup");
+    document.getElementById("loginForm")
+      .classList.toggle("hidden", name !== "login");
+
+    document.getElementById("signupForm")
+      .classList.toggle("hidden", name !== "signup");
+
+    document.getElementById("resetForm")
+      .classList.toggle("hidden", name !== "reset");
+
+    document.getElementById("newPasswordForm")
+      .classList.toggle("hidden", name !== "newPassword");
+
+    document.getElementById("authTabs")
+      .classList.toggle(
+        "hidden",
+        name === "reset" || name === "newPassword"
+      );
+
+    document.getElementById("loginTab")
+      .classList.toggle("active", name === "login");
+
+    document.getElementById("signupTab")
+      .classList.toggle("active", name === "signup");
 
     document.getElementById("pageTitle").textContent =
       name === "signup" ? "Create your account" :
@@ -306,18 +346,25 @@
       "Welcome back";
 
     document.getElementById("pageDescription").textContent =
-      name === "signup" ? "Join CREOVA AI and create without limits." :
-      name === "reset" ? "We'll email you a password reset link." :
-      name === "newPassword" ? "Enter a new password for your account." :
-      "Sign in to access your CREOVA AI account.";
+      name === "signup"
+        ? "Join CREOVA AI and create without limits."
+        : name === "reset"
+        ? "We'll email you a password reset link."
+        : name === "newPassword"
+        ? "Enter a new password for your account."
+        : "Sign in to access your CREOVA AI account.";
 
     clearMessage();
   }
 
   const config = window.CREOVA_CONFIG;
 
-  if (!config || !config.SUPABASE_URL || !config.SUPABASE_PUBLISHABLE_KEY ||
-      !window.supabase) {
+  if (
+    !config ||
+    !config.SUPABASE_URL ||
+    !config.SUPABASE_PUBLISHABLE_KEY ||
+    !window.supabase
+  ) {
     showMessage(
       "Connection setup is incomplete. Please check config.js and refresh this page.",
       "error"
@@ -328,158 +375,271 @@
   let supabaseClient;
 
   try {
+
     supabaseClient = window.supabase.createClient(
       config.SUPABASE_URL.trim(),
       config.SUPABASE_PUBLISHABLE_KEY.trim()
     );
+
   } catch (error) {
-    showMessage("Could not initialise the account connection. Please check your setup.", "error");
+
+    showMessage(
+      "Could not initialise the account connection. Please check your setup.",
+      "error"
+    );
+
     return;
   }
 
-  const redirectUrl = window.location.origin + window.location.pathname;
+  // FORM NAVIGATION
 
-  document.getElementById("loginTab").addEventListener("click", () => showForm("login"));
-  document.getElementById("signupTab").addEventListener("click", () => showForm("signup"));
-  document.getElementById("forgotPassword").addEventListener("click", () => showForm("reset"));
-  document.getElementById("backToLogin").addEventListener("click", () => showForm("login"));
+  document.getElementById("loginTab")
+    .addEventListener("click", () => showForm("login"));
 
-  async function handleSubmit(formId, buttonId, action) {
+  document.getElementById("signupTab")
+    .addEventListener("click", () => showForm("signup"));
+
+  document.getElementById("forgotPassword")
+    .addEventListener("click", () => showForm("reset"));
+
+  document.getElementById("backToLogin")
+    .addEventListener("click", () => showForm("login"));
+
+  // REDIRECT AFTER AUTHENTICATION
+
+  function enterWorkspace() {
+    window.location.replace(WORKSPACE_URL);
+  }
+
+  // GENERAL FORM HANDLER
+
+  function handleSubmit(formId, buttonId, action) {
+
     const form = document.getElementById(formId);
     const button = document.getElementById(buttonId);
 
     form.addEventListener("submit", async (event) => {
+
       event.preventDefault();
+
       clearMessage();
       button.disabled = true;
 
       try {
+
         await action();
+
       } catch (error) {
-        showMessage(error.message || "Something went wrong. Please try again.", "error");
+
+        showMessage(
+          error.message || "Something went wrong. Please try again.",
+          "error"
+        );
+
       } finally {
+
         button.disabled = false;
+
       }
+
     });
   }
+
+  // CREATE ACCOUNT
 
   handleSubmit("signupForm", "signupButton", async () => {
-    const fullName = document.getElementById("fullName").value.trim();
-    const email = document.getElementById("signupEmail").value.trim();
-    const password = document.getElementById("signupPassword").value;
+
+    const fullName =
+      document.getElementById("fullName").value.trim();
+
+    const email =
+      document.getElementById("signupEmail").value.trim();
+
+    const password =
+      document.getElementById("signupPassword").value;
 
     if (password.length < 8) {
-      throw new Error("Your password must contain at least 8 characters.");
+      throw new Error(
+        "Your password must contain at least 8 characters."
+      );
     }
 
-    const { data, error } = await supabaseClient.auth.signUp({
-      email,
-      password,
-      options: {
-        data: { full_name: fullName },
-        emailRedirectTo: redirectUrl
-      }
-    });
+    const { data, error } =
+      await supabaseClient.auth.signUp({
+
+        email,
+        password,
+
+        options: {
+
+          data: {
+            full_name: fullName
+          },
+
+          emailRedirectTo: WORKSPACE_URL
+
+        }
+
+      });
 
     if (error) throw error;
 
     if (data.session) {
-      showMessage("Your account has been created and you are signed in.", "success");
-      showSignedIn();
-    } else {
+
       showMessage(
-        "Registration successful! Please check your email and click the confirmation link before logging in.",
+        "Your account has been created. Opening your workspace...",
         "success"
       );
+
+      enterWorkspace();
+
+    } else {
+
       showForm("login");
+
+      showMessage(
+        "Registration successful! Please check your email and click the confirmation link. You will then be redirected to your CREOVA AI workspace.",
+        "success"
+      );
+
     }
+
   });
+
+  // LOGIN
 
   handleSubmit("loginForm", "loginButton", async () => {
-    const email = document.getElementById("loginEmail").value.trim();
-    const password = document.getElementById("loginPassword").value;
 
-    const { error } = await supabaseClient.auth.signInWithPassword({
-      email,
-      password
-    });
+    const email =
+      document.getElementById("loginEmail").value.trim();
+
+    const password =
+      document.getElementById("loginPassword").value;
+
+    const { error } =
+      await supabaseClient.auth.signInWithPassword({
+
+        email,
+        password
+
+      });
 
     if (error) throw error;
 
-    showMessage("Login successful. Welcome to CREOVA AI!", "success");
-    showSignedIn();
+    showMessage(
+      "Login successful. Opening your workspace...",
+      "success"
+    );
+
+    enterWorkspace();
+
   });
+
+  // PASSWORD RESET EMAIL
 
   handleSubmit("resetForm", "resetButton", async () => {
-    const email = document.getElementById("resetEmail").value.trim();
 
-    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
-      redirectTo: redirectUrl
-    });
+    const email =
+      document.getElementById("resetEmail").value.trim();
 
-    if (error) throw error;
-
-    showMessage("If an account exists for that email, a password reset link has been sent.", "success");
-  });
-
-  handleSubmit("newPasswordForm", "newPasswordButton", async () => {
-    const password = document.getElementById("newPassword").value;
-
-    if (password.length < 8) {
-      throw new Error("Your new password must contain at least 8 characters.");
-    }
-
-    const { error } = await supabaseClient.auth.updateUser({ password });
+    const { error } =
+      await supabaseClient.auth.resetPasswordForEmail(
+        email,
+        {
+          redirectTo: LOGIN_URL
+        }
+      );
 
     if (error) throw error;
 
-    showMessage("Your password has been updated. You can now use your new password.", "success");
-    showForm("login");
+    showMessage(
+      "If an account exists for that email, a password reset link has been sent.",
+      "success"
+    );
+
   });
 
-  function showSignedIn() {
-    document.getElementById("loginForm").classList.add("hidden");
-    document.getElementById("signupForm").classList.add("hidden");
-    document.getElementById("resetForm").classList.add("hidden");
-    document.getElementById("newPasswordForm").classList.add("hidden");
-    document.getElementById("authTabs").classList.add("hidden");
-    document.getElementById("signedInPanel").classList.remove("hidden");
-    document.getElementById("pageTitle").textContent = "You're signed in";
-    document.getElementById("pageDescription").textContent = "Your CREOVA AI account is active.";
-  }
+  // UPDATE PASSWORD
 
-  document.getElementById("logoutButton").addEventListener("click", async () => {
-    const { error } = await supabaseClient.auth.signOut();
+  handleSubmit(
+    "newPasswordForm",
+    "newPasswordButton",
+    async () => {
 
-    if (error) {
-      showMessage(error.message, "error");
-      return;
+      const password =
+        document.getElementById("newPassword").value;
+
+      if (password.length < 8) {
+        throw new Error(
+          "Your new password must contain at least 8 characters."
+        );
+      }
+
+      const { error } =
+        await supabaseClient.auth.updateUser({
+          password
+        });
+
+      if (error) throw error;
+
+      recoveryMode = false;
+
+      showForm("login");
+
+      showMessage(
+        "Your password has been updated successfully. You can now log in with your new password.",
+        "success"
+      );
+
     }
+  );
 
-    showForm("login");
-    showMessage("You have been logged out.", "success");
-  });
+  // PASSWORD RECOVERY EVENT
 
   supabaseClient.auth.onAuthStateChange((event) => {
+
     if (event === "PASSWORD_RECOVERY") {
+
+      recoveryMode = true;
+
       showForm("newPassword");
+
+      showMessage(
+        "Please choose a new password for your account.",
+        "success"
+      );
+
     }
+
   });
 
-  supabaseClient.auth.getSession().then(({ data, error }) => {
+  // CHECK EXISTING SESSION
+
+  async function checkSession() {
+
+    const { data, error } =
+      await supabaseClient.auth.getSession();
+
     if (error) {
+
       showMessage(error.message, "error");
+
       return;
+
     }
 
-    if (data.session) {
-      showSignedIn();
+    if (data.session && !recoveryMode) {
+
+      enterWorkspace();
+
     }
-  });
+
+  }
+
+  checkSession();
 
 })();
 </script>
 
 </body>
 </html>
-```
