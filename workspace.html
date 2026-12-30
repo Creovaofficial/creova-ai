@@ -237,4 +237,137 @@
 
 &#x20; \</main> \</div>
 
-\<div class="mobile-overlay" id="mobileOverlay">\</div> \<script src="workspace.js">\</script> \</body> \</html>
+\<div class="mobile-overlay" id="mobileOverlay">\</div> \<script src="workspace.js">\</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", async function () {
+
+    // Keep the workspace hidden until authentication is checked.
+    document.body.style.visibility = "hidden";
+
+    const config = window.CREOVA_CONFIG;
+
+    if (
+        !config ||
+        !config.SUPABASE_URL ||
+        !config.SUPABASE_PUBLISHABLE_KEY ||
+        !window.supabase
+    ) {
+        window.location.replace("login.html");
+        return;
+    }
+
+    const supabaseClient = window.supabase.createClient(
+        config.SUPABASE_URL.trim(),
+        config.SUPABASE_PUBLISHABLE_KEY.trim()
+    );
+
+    const LOGIN_PAGE = "login.html";
+    const TIMEOUT_DURATION = 30 * 60 * 1000;
+    const ACTIVITY_KEY = "creova_last_activity";
+
+    // Check whether the customer is logged in.
+    const { data, error } = await supabaseClient.auth.getSession();
+
+    if (error || !data.session) {
+        window.location.replace(LOGIN_PAGE);
+        return;
+    }
+
+    let logoutTimer;
+
+    // Sign out automatically.
+    async function automaticLogout() {
+
+        clearTimeout(logoutTimer);
+
+        await supabaseClient.auth.signOut();
+
+        window.location.replace(
+            LOGIN_PAGE + "?reason=inactive"
+        );
+    }
+
+    // Check how long the customer has been inactive.
+    function checkInactivity() {
+
+        const lastActivity = Number(
+            localStorage.getItem(ACTIVITY_KEY) || Date.now()
+        );
+
+        const inactiveTime = Date.now() - lastActivity;
+
+        if (inactiveTime >= TIMEOUT_DURATION) {
+            automaticLogout();
+            return;
+        }
+
+        clearTimeout(logoutTimer);
+
+        logoutTimer = setTimeout(
+            automaticLogout,
+            TIMEOUT_DURATION - inactiveTime
+        );
+    }
+
+    // Record customer activity.
+    function recordActivity() {
+
+        localStorage.setItem(
+            ACTIVITY_KEY,
+            Date.now().toString()
+        );
+
+        checkInactivity();
+    }
+
+    // Track normal customer activity.
+    [
+        "click",
+        "mousemove",
+        "keydown",
+        "scroll",
+        "touchstart"
+    ].forEach(eventName => {
+
+        document.addEventListener(
+            eventName,
+            recordActivity,
+            { passive: true }
+        );
+
+    });
+
+    // Keep activity synchronised across browser tabs.
+    window.addEventListener("storage", event => {
+
+        if (event.key === ACTIVITY_KEY) {
+            checkInactivity();
+        }
+
+    });
+
+    // Check again when the customer returns to the tab.
+    document.addEventListener("visibilitychange", () => {
+
+        if (!document.hidden) {
+            checkInactivity();
+        }
+
+    });
+
+    // Start the inactivity countdown.
+    if (!localStorage.getItem(ACTIVITY_KEY)) {
+        recordActivity();
+    } else {
+        checkInactivity();
+    }
+
+    // Show the workspace after authentication succeeds.
+    document.body.style.visibility = "visible";
+
+});
+</script>
+
+<script src="workspace.js"></script> \</body> \</html>
