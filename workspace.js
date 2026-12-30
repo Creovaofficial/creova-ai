@@ -1,181 +1,404 @@
 // ========================================
-// CREOVA AI - WORKSPACE JAVASCRIPT
+// CREOVA AI - WORKING GENERAL AI WORKSPACE
 // ========================================
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
+
+    const config = window.CREOVA_CONFIG;
+
+    if (!config || !window.supabase) {
+        alert("CREOVA AI could not load its connection settings.");
+        return;
+    }
+
+    const supabaseClient = window.supabase.createClient(
+        config.SUPABASE_URL.trim(),
+        config.SUPABASE_PUBLISHABLE_KEY.trim()
+    );
+
+    // Workspace elements
+    const homeView = document.getElementById("homeView");
+    const chatView = document.getElementById("chatView");
+    const studioView = document.getElementById("studioView");
+    const settingsView = document.getElementById("settingsView");
+
+    const chatMessages = document.getElementById("chatMessages");
+    const chatPrompt = document.getElementById("chatPrompt");
+    const homePrompt = document.getElementById("homePrompt");
+
+    const chatSend = document.getElementById("chatSend");
+    const homeSend = document.getElementById("homeSend");
+
+    const breadcrumbTitle = document.getElementById("breadcrumbTitle");
+
+    const menuButton = document.getElementById("menuButton");
+    const closeSidebar = document.getElementById("closeSidebar");
+    const mobileOverlay = document.getElementById("mobileOverlay");
+
+    const sidebar = document.querySelector(".sidebar");
+
+    const studioPageTitle = document.getElementById("studioPageTitle");
+    const studioPageDescription =
+        document.getElementById("studioPageDescription");
+
+    const studioPageIcon = document.getElementById("studioPageIcon");
 
     const newChat = document.getElementById("newChat");
-    const currentTool = document.getElementById("currentTool");
-    const toolButtons = document.querySelectorAll(".menu button[data-tool]");
-    const welcomeScreen = document.getElementById("welcomeScreen");
-    const messages = document.getElementById("messages");
-    const chatForm = document.getElementById("chatForm");
-    const messageInput = document.getElementById("messageInput");
-    const fileInput = document.getElementById("fileInput");
-    const attachButton = document.getElementById("attachButton");
-    const filePreview = document.getElementById("filePreview");
-    const menuToggle = document.getElementById("menuToggle");
-    const upgradeButton = document.getElementById("upgradeButton");
 
-    let selectedFiles = [];
+    let conversation = [];
+    let isSending = false;
 
-    // Show a temporary notification
+    // Check login session
+    const {
+        data: { session },
+        error: sessionError
+    } = await supabaseClient.auth.getSession();
+
+    if (sessionError || !session) {
+        window.location.replace("login.html");
+        return;
+    }
+
+    // Display notifications
     function notify(message) {
         alert(message);
     }
 
-    // Add a message to the chat
+    // Switch workspace views
+    function showView(viewName, title) {
+
+        [homeView, chatView, studioView, settingsView]
+            .forEach(view => {
+                if (view) view.classList.remove("active-view");
+            });
+
+        const selectedView = document.getElementById(viewName);
+
+        if (selectedView) {
+            selectedView.classList.add("active-view");
+        }
+
+        if (breadcrumbTitle) {
+            breadcrumbTitle.textContent = title;
+        }
+
+        if (window.innerWidth <= 768) {
+            sidebar?.classList.remove("open");
+            mobileOverlay?.classList.remove("active");
+        }
+    }
+
+    // Add a message to the conversation
     function addMessage(text, sender) {
+
         const message = document.createElement("div");
+
         message.className = sender === "user"
             ? "message user-message"
             : "message assistant-message";
 
-        const content = document.createElement("p");
-        content.textContent = text;
+        const paragraph = document.createElement("p");
 
-        message.appendChild(content);
-        messages.appendChild(message);
+        paragraph.textContent = text;
 
-        messages.style.display = "flex";
-        welcomeScreen.style.display = "none";
+        message.appendChild(paragraph);
+        chatMessages.appendChild(message);
 
-        messages.scrollTop = messages.scrollHeight;
+        chatMessages.scrollTop = chatMessages.scrollHeight;
     }
 
-    // Start a new chat
-    if (newChat) {
-        newChat.addEventListener("click", () => {
-            messages.innerHTML = "";
-            messages.style.display = "none";
-            welcomeScreen.style.display = "block";
+    // Show loading message
+    function showLoading() {
 
-            messageInput.value = "";
-            selectedFiles = [];
+        const loading = document.createElement("div");
 
-            if (fileInput) fileInput.value = "";
-            if (filePreview) filePreview.innerHTML = "";
+        loading.className = "message assistant-message";
+        loading.id = "creovaLoading";
+
+        loading.textContent = "CREOVA AI is thinking...";
+
+        chatMessages.appendChild(loading);
+
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function removeLoading() {
+        document.getElementById("creovaLoading")?.remove();
+    }
+
+    // Send a message to the real AI backend
+    async function sendMessage(input, sourceButton) {
+
+        const text = input.value.trim();
+
+        if (!text) {
+            notify("Please enter a message first.");
+            return;
+        }
+
+        if (isSending) return;
+
+        if (text.length > 12000) {
+            notify("Your message cannot exceed 12,000 characters.");
+            return;
+        }
+
+        if (text.length > 2000) {
+            const credits =
+                text.length <= 4000 ? 2 :
+                text.length <= 8000 ? 4 : 6;
+
+            const confirmed = confirm(
+                `This message requires ${credits} credits. Continue?`
+            );
+
+            if (!confirmed) return;
+        }
+
+        isSending = true;
+
+        if (sourceButton) {
+            sourceButton.disabled = true;
+            sourceButton.textContent = "Sending...";
+        }
+
+        // Switch to assistant chat
+        showView("chatView", "AI Assistant");
+
+        addMessage(text, "user");
+
+        conversation.push({
+            role: "user",
+            content: text
+        });
+
+        input.value = "";
+
+        showLoading();
+
+        try {
+
+            // Get current login session
+            const {
+                data: { session },
+                error: sessionError
+            } = await supabaseClient.auth.getSession();
+
+            if (sessionError || !session) {
+                throw new Error("Your session has expired. Please log in again.");
+            }
+
+            // Call Supabase Edge Function
+            const { data, error } =
+                await supabaseClient.functions.invoke(
+                    "creova-general-ai",
+                    {
+                        body: {
+                            messages: conversation
+                        }
+                    }
+                );
+
+            removeLoading();
+
+            if (error) {
+                throw new Error(
+                    data?.error || error.message ||
+                    "Unable to contact CREOVA AI."
+                );
+            }
+
+            if (!data || !data.success || !data.answer) {
+                throw new Error(
+                    data?.error || "CREOVA AI could not generate a response."
+                );
+            }
+
+            // Display real AI answer
+            addMessage(data.answer, "assistant");
+
+            conversation.push({
+                role: "assistant",
+                content: data.answer
+            });
+
+            // Show remaining credits
+            if (typeof data.remaining_credits !== "undefined") {
+                console.log(
+                    "Remaining CREOVA credits:",
+                    data.remaining_credits
+                );
+            }
+
+        } catch (error) {
+
+            removeLoading();
+
+            console.error("CREOVA AI request error:", error);
+
+            addMessage(
+                "Sorry, I couldn't complete your request. " +
+                error.message,
+                "assistant"
+            );
+
+            // Remove failed user message from conversation history
+            conversation.pop();
+
+            if (
+                error.message.toLowerCase().includes("session")
+            ) {
+                await supabaseClient.auth.signOut();
+                window.location.replace("login.html");
+            }
+
+        } finally {
+
+            isSending = false;
+
+            if (sourceButton) {
+                sourceButton.disabled = false;
+                sourceButton.textContent = "Send ↑";
+            }
+        }
+    }
+
+    // Home message box
+    if (homeSend && homePrompt) {
+        homeSend.addEventListener("click", () => {
+            sendMessage(homePrompt, homeSend);
+        });
+
+        homePrompt.addEventListener("keydown", event => {
+            if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage(homePrompt, homeSend);
+            }
         });
     }
 
-    // Switch between AI tools
-    toolButtons.forEach(button => {
+    // Assistant message box
+    if (chatSend && chatPrompt) {
+        chatSend.addEventListener("click", () => {
+            sendMessage(chatPrompt, chatSend);
+        });
+
+        chatPrompt.addEventListener("keydown", event => {
+            if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage(chatPrompt, chatSend);
+            }
+        });
+    }
+
+    // Navigation buttons
+    document.querySelectorAll("[data-view]").forEach(button => {
+
         button.addEventListener("click", () => {
 
-            toolButtons.forEach(item => item.classList.remove("active"));
-            button.classList.add("active");
+            const view = button.dataset.view;
 
-            const toolName = button.dataset.tool;
+            document.querySelectorAll(".nav-item")
+                .forEach(item => item.classList.remove("active"));
 
-            if (currentTool) {
-                currentTool.textContent = toolName;
+            if (button.classList.contains("nav-item")) {
+                button.classList.add("active");
             }
 
-            if (messageInput) {
-                messageInput.placeholder =
-                    `Ask CREOVA AI about ${toolName}...`;
+            if (view === "home") {
+                showView("homeView", "AI Home");
             }
 
-            if (window.innerWidth <= 768) {
-                document.querySelector(".sidebar")?.classList.remove("open");
+            else if (view === "assistant") {
+                showView("chatView", "AI Assistant");
+            }
+
+            else {
+
+                const studios = {
+                    website: ["Website Creator", "▣"],
+                    content: ["Content Creator", "✎"],
+                    business: ["Business Assistant", "◈"],
+                    design: ["Image & Design Studio", "✧"],
+                    writing: ["Writing Studio", "▤"],
+                    coding: ["Coding Assistant", "⌘"],
+                    documents: ["Documents & Files", "▧"],
+                    presentation: ["Presentation Maker", "▥"],
+                    study: ["Study Assistant", "◉"]
+                };
+
+                const studio = studios[view];
+
+                if (studio) {
+                    studioPageTitle.textContent = studio[0];
+                    studioPageIcon.textContent = studio[1];
+
+                    studioPageDescription.textContent =
+                        studio[0] + " is part of the CREOVA AI platform.";
+
+                    showView("studioView", studio[0]);
+                }
             }
         });
     });
 
-    // Quick tool cards
+    // Return from studio to home
+    document.getElementById("backHome")?.addEventListener("click", () => {
+        showView("homeView", "AI Home");
+    });
+
+    // Quick suggestions
     document.querySelectorAll("[data-prompt]").forEach(button => {
         button.addEventListener("click", () => {
-            messageInput.value = button.dataset.prompt;
-            messageInput.focus();
+            homePrompt.value = button.dataset.prompt;
+            homePrompt.focus();
         });
     });
 
-    // Open file selector
-    if (attachButton && fileInput) {
-        attachButton.addEventListener("click", () => {
-            fileInput.click();
+    // New chat
+    newChat?.addEventListener("click", () => {
+
+        conversation = [];
+
+        chatMessages.innerHTML = "";
+        chatPrompt.value = "";
+        homePrompt.value = "";
+
+        showView("homeView", "AI Home");
+    });
+
+    // Settings
+    document.getElementById("settingsButton")
+        ?.addEventListener("click", () => {
+            showView("settingsView", "Account Settings");
         });
-    }
 
-    // Display selected files
-    if (fileInput) {
-        fileInput.addEventListener("change", () => {
-            selectedFiles = Array.from(fileInput.files);
-
-            if (filePreview) {
-                filePreview.innerHTML = "";
-
-                selectedFiles.forEach(file => {
-                    const item = document.createElement("div");
-                    item.className = "file-chip";
-                    item.textContent = "📎 " + file.name;
-                    filePreview.appendChild(item);
-                });
-            }
+    document.getElementById("settingsUpgrade")
+        ?.addEventListener("click", () => {
+            notify("CREOVA AI payment plans are being prepared.");
         });
-    }
 
-    // Send a message
-    if (chatForm) {
-        chatForm.addEventListener("submit", event => {
-            event.preventDefault();
-
-            const userText = messageInput.value.trim();
-
-            if (!userText && selectedFiles.length === 0) {
-                notify("Please enter a message or select a file.");
-                return;
-            }
-
-            let displayText = userText;
-
-            if (selectedFiles.length > 0) {
-                const filenames = selectedFiles
-                    .map(file => file.name)
-                    .join(", ");
-
-                displayText +=
-                    (displayText ? "\n" : "") +
-                    "Selected files: " + filenames;
-            }
-
-            addMessage(displayText, "user");
-
-            messageInput.value = "";
-            selectedFiles = [];
-
-            if (fileInput) fileInput.value = "";
-            if (filePreview) filePreview.innerHTML = "";
-
-            setTimeout(() => {
-                addMessage(
-                    "Welcome to CREOVA AI! Your workspace is ready. " +
-                    "The AI engine is not connected yet. We will activate " +
-                    "real AI responses, file analysis and other features " +
-                    "when the secure backend is connected.",
-                    "assistant"
-                );
-            }, 600);
+    document.getElementById("upgradeButton")
+        ?.addEventListener("click", () => {
+            notify("CREOVA AI payment plans are being prepared.");
         });
-    }
 
-    // Mobile sidebar menu
-    if (menuToggle) {
-        menuToggle.addEventListener("click", () => {
-            document.querySelector(".sidebar")?.classList.toggle("open");
-        });
-    }
+    // Mobile sidebar
+    menuButton?.addEventListener("click", () => {
+        sidebar?.classList.add("open");
+        mobileOverlay?.classList.add("active");
+    });
 
-    // Upgrade button
-    if (upgradeButton) {
-        upgradeButton.addEventListener("click", () => {
-            notify(
-                "CREOVA AI subscription plans will be activated " +
-                "after payment integration is completed."
-            );
-        });
-    }
+    closeSidebar?.addEventListener("click", () => {
+        sidebar?.classList.remove("open");
+        mobileOverlay?.classList.remove("active");
+    });
 
-    console.log("CREOVA AI workspace loaded successfully.");
+    mobileOverlay?.addEventListener("click", () => {
+        sidebar?.classList.remove("open");
+        mobileOverlay.classList.remove("active");
+    });
+
+    console.log("CREOVA AI General Assistant initialized.");
 
 });
