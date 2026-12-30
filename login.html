@@ -612,33 +612,7 @@
     }
 
   });
-
-  // CHECK EXISTING SESSION
-
-  async function checkSession() {
-
-    const { data, error } =
-      await supabaseClient.auth.getSession();
-
-    if (error) {
-
-      showMessage(error.message, "error");
-
-      return;
-
-    }
-
-    if (data.session && !recoveryMode) {
-
-      enterWorkspace();
-
-    }
-
-  }
-
-  checkSession();
-
-})();
+();
 </script>
 
 </body>
