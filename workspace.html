@@ -1,373 +1,621 @@
-\<!DOCTYPE html>
+?variant="standard" title="CREOVA AI — Corrected Workspace HTML" id="83519"}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080b16">
+  <title>CREOVA AI — Your AI Workspace</title>
+  <link rel="stylesheet" href="workspace.css">
+</head>
 
-\<html lang="en"> \<head>   \<meta charset="UTF-8">   \<meta name="viewport" content="width=device-width, initial-scale=1.0">   \<meta name="theme-color" content="#080b16">   \<title>CREOVA AI — Your AI Workspace\</title>   \<link rel="stylesheet" href="workspace.css"> \</head> \<body>
+<body>
 
-\<div class="app-shell">
+<div class="app-shell">
 
-&#x20; \<aside class="sidebar" id="sidebar">
-&#x20;   \<div class="brand">
-&#x20;     \<div class="brand-icon">C\</div>
-&#x20;     \<div>
-&#x20;       \<h2>CREOVA\<span> AI\</span>\</h2>
-&#x20;       \<small>Create Without Limits.\</small>
-&#x20;     \</div>
-&#x20;     \<button class="close-sidebar" id="closeSidebar">×\</button>
-&#x20;   \</div>
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
 
-```
-<button class="new-chat" id="newChat">＋ <span>New Chat</span></button>
-
-<div class="side-label">WORKSPACE</div>
-<button class="nav-item active" data-view="home">⌂ <span>AI Home</span></button>
-<button class="nav-item" data-view="assistant">✦ <span>AI Assistant</span></button>
-
-<div class="side-label">SPECIALIST STUDIOS</div>
-<button class="nav-item" data-view="website">▣ <span>Website Creator</span></button>
-<button class="nav-item" data-view="content">✎ <span>Content Creator</span></button>
-<button class="nav-item" data-view="business">◈ <span>Business Assistant</span></button>
-<button class="nav-item" data-view="design">✧ <span>Image & Design Studio</span></button>
-<button class="nav-item" data-view="writing">▤ <span>Writing Studio</span></button>
-<button class="nav-item" data-view="coding">⌘ <span>Coding Assistant</span></button>
-<button class="nav-item" data-view="documents">▧ <span>Documents & Files</span></button>
-<button class="nav-item" data-view="presentation">▥ <span>Presentation Maker</span></button>
-<button class="nav-item" data-view="study">◉ <span>Study Assistant</span></button>
-
-<div class="sidebar-bottom">
-  <div class="plan-card">
-    <div class="plan-top">
-      <span>YOUR PLAN</span>
-      <span class="plan-badge">FREE</span>
-    </div>
-    <h3>Explore CREOVA AI</h3>
-    <p>Unlock more possibilities with an upgraded plan.</p>
-    <button id="upgradeButton">Explore Plans →</button>
-  </div>
-
-  <button class="bottom-link" id="settingsButton">⚙ <span>Account Settings</span></button>
-  <a class="bottom-link" href="index.html">↗ <span>Back to Website</span></a>
-</div>
-```
-
-&#x20; \</aside>
-
-&#x20; \<main class="main-area">
-
-```
-<header class="topbar">
-  <button class="menu-button" id="menuButton">☰</button>
-  <div class="breadcrumb">CREOVA AI <span>/</span> <strong id="breadcrumbTitle">AI Home</strong></div>
-  <div class="topbar-right">
-    <span class="online-status"><i></i> Workspace</span>
-    <div class="profile-avatar">U</div>
-  </div>
-</header>
-
-<section class="content-area">
-
-  <div id="homeView" class="view active-view">
-    <div class="welcome-section">
-      <div class="welcome-tag"><span>✦</span> YOUR INTELLIGENT CREATIVE SPACE</div>
-      <h1>What will you <span>create today?</span></h1>
-      <p>Think bigger. Work smarter. Create without limits.<br>
-      Your ideas deserve powerful tools.</p>
-    </div>
-
-    <div class="home-composer">
-      <textarea id="homePrompt" placeholder="Ask CREOVA AI anything. What would you like to create?"></textarea>
-      <div class="composer-bottom">
-        <div class="composer-tools">
-          <label class="attach-button" for="homeFile">＋ <span>Attach</span></label>
-          <input type="file" id="homeFile" hidden>
-          <span id="homeFileName" class="file-name"></span>
-        </div>
-        <div class="composer-actions">
-          <button class="icon-button voice-button" id="homeVoice" title="Voice input">🎙</button>
-          <button class="send-button" id="homeSend">Send ↑</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="suggestion-row">
-      <button class="suggestion" data-prompt="Help me build a professional website">🌐 Build a website</button>
-      <button class="suggestion" data-prompt="Help me create a business plan">💼 Create a business plan</button>
-      <button class="suggestion" data-prompt="Help me write an engaging social media post">✍ Create content</button>
-      <button class="suggestion" data-prompt="Help me understand a difficult topic">🎓 Learn something</button>
-    </div>
-
-    <div class="section-heading">
+    <div class="brand">
+      <div class="brand-icon">C</div>
       <div>
-        <h2>Explore your AI studios</h2>
-        <p>Dedicated workspaces for different kinds of work.</p>
+        <h2>CREOVA<span> AI</span></h2>
+        <small>Create Without Limits.</small>
       </div>
+      <button class="close-sidebar" id="closeSidebar">×</button>
     </div>
 
-    <div class="studio-grid">
-      <button class="studio-card" data-view="website">
-        <div class="studio-icon purple">▣</div>
-        <h3>Website Creator</h3>
-        <p>Plan, design and build professional websites and web experiences.</p>
-        <span>Explore studio ↗</span>
-      </button>
+    <button class="new-chat" id="newChat">＋ <span>New Chat</span></button>
 
-      <button class="studio-card" data-view="content">
-        <div class="studio-icon orange">✎</div>
-        <h3>Content Creator</h3>
-        <p>Create captions, scripts, campaigns and social media content.</p>
-        <span>Explore studio ↗</span>
-      </button>
+    <div class="side-label">WORKSPACE</div>
 
-      <button class="studio-card" data-view="business">
-        <div class="studio-icon green">◈</div>
-        <h3>Business Assistant</h3>
-        <p>Develop ideas, business plans, strategies and growth plans.</p>
-        <span>Explore studio ↗</span>
-      </button>
+    <button class="nav-item active" data-view="home">⌂ <span>AI Home</span></button>
+    <button class="nav-item" data-view="assistant">✦ <span>AI Assistant</span></button>
 
-      <button class="studio-card" data-view="design">
-        <div class="studio-icon pink">✧</div>
-        <h3>Image & Design Studio</h3>
-        <p>Explore visual concepts, branding, logos and creative designs.</p>
-        <span>Explore studio ↗</span>
-      </button>
+    <div class="side-label">SPECIALIST STUDIOS</div>
 
-      <button class="studio-card" data-view="writing">
-        <div class="studio-icon blue">▤</div>
-        <h3>Writing Studio</h3>
-        <p>Write, edit and improve professional documents and stories.</p>
-        <span>Explore studio ↗</span>
-      </button>
+    <button class="nav-item" data-view="website">▣ <span>Website Creator</span></button>
+    <button class="nav-item" data-view="content">✎ <span>Content Creator</span></button>
+    <button class="nav-item" data-view="business">◈ <span>Business Assistant</span></button>
+    <button class="nav-item" data-view="design">✧ <span>Image & Design Studio</span></button>
+    <button class="nav-item" data-view="writing">▤ <span>Writing Studio</span></button>
+    <button class="nav-item" data-view="coding">⌘ <span>Coding Assistant</span></button>
+    <button class="nav-item" data-view="documents">▧ <span>Documents & Files</span></button>
+    <button class="nav-item" data-view="presentation">▥ <span>Presentation Maker</span></button>
+    <button class="nav-item" data-view="study">◉ <span>Study Assistant</span></button>
 
-      <button class="studio-card" data-view="coding">
-        <div class="studio-icon cyan">⌘</div>
-        <h3>Coding Assistant</h3>
-        <p>Learn programming, develop applications and solve code problems.</p>
-        <span>Explore studio ↗</span>
-      </button>
+    <div class="sidebar-bottom">
 
-      <button class="studio-card" data-view="documents">
-        <div class="studio-icon yellow">▧</div>
-        <h3>Documents & Files</h3>
-        <p>Organise, create and analyse your documents and files.</p>
-        <span>Explore studio ↗</span>
-      </button>
+      <div class="plan-card">
+        <div class="plan-top">
+          <span>YOUR PLAN</span>
+          <span class="plan-badge">FREE</span>
+        </div>
 
-      <button class="studio-card" data-view="presentation">
-        <div class="studio-icon purple">▥</div>
-        <h3>Presentation Maker</h3>
-        <p>Plan and create clear, professional presentations.</p>
-        <span>Explore studio ↗</span>
-      </button>
-
-      <button class="studio-card" data-view="study">
-        <div class="studio-icon green">◉</div>
-        <h3>Study Assistant</h3>
-        <p>Understand topics, practise questions and improve your learning.</p>
-        <span>Explore studio ↗</span>
-      </button>
-    </div>
-
-    <div class="platform-note">
-      <span>✦</span>
-      <div><strong>One platform. Many possibilities.</strong>
-      <p>CREOVA AI brings your creative and productivity tools together in one workspace.</p></div>
-    </div>
-  </div>
-
-  <div id="studioView" class="view">
-    <div class="studio-page">
-      <button class="back-button" id="backHome">← Back to AI Home</button>
-      <div class="studio-page-icon" id="studioPageIcon">✦</div>
-      <div class="welcome-tag">CREOVA AI SPECIALIST WORKSPACE</div>
-      <h1 id="studioPageTitle">Your Studio</h1>
-      <p id="studioPageDescription"></p>
-      <div class="development-card">
-        <div class="development-symbol">✦</div>
-        <h2>Your dedicated workspace</h2>
-        <p>This studio is part of the CREOVA AI platform. Its specialist tools and AI capabilities are being connected and developed.</p>
-        <span class="development-status">STUDIO SETUP IN PROGRESS</span>
+        <h3>Explore CREOVA AI</h3>
+        <p>Unlock more possibilities with an upgraded plan.</p>
+        <button id="upgradeButton">Explore Plans →</button>
       </div>
-    </div>
-  </div>
 
-  <div id="chatView" class="view">
-    <div class="chat-heading">
-      <div class="welcome-tag">CREOVA AI ASSISTANT</div>
-      <h1>Let's work on your idea.</h1>
-      <p>Ask a question, explore an idea or get help with a task.</p>
+      <button class="bottom-link" id="settingsButton">
+        ⚙ <span>Account Settings</span>
+      </button>
+
+      <a class="bottom-link" href="index.html">
+        ↗ <span>Back to Website</span>
+      </a>
+
     </div>
-    <div id="chatMessages" class="chat-messages"></div>
-    <div class="chat-composer">
-      <textarea id="chatPrompt" placeholder="Message CREOVA AI..." rows="2"></textarea>
-      <div class="composer-bottom">
-        <label class="attach-button" for="chatFile">＋ Attach file</label>
-        <input type="file" id="chatFile" hidden>
-        <span id="chatFileName" class="file-name"></span>
-        <div class="composer-actions">
-          <button class="icon-button" id="chatVoice">🎙</button>
-          <button class="send-button" id="chatSend">Send ↑</button>
+  </aside>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="main-area">
+
+    <!-- TOP HEADER -->
+    <header class="topbar">
+
+      <button class="menu-button" id="menuButton">☰</button>
+
+      <div class="breadcrumb">
+        CREOVA AI <span>/</span>
+        <strong id="breadcrumbTitle">AI Home</strong>
+      </div>
+
+      <div class="topbar-right">
+
+        <!-- WALLET DISPLAY -->
+        <button
+          class="wallet-display"
+          id="walletButton"
+          type="button"
+          title="View your wallet"
+        >
+          <span class="wallet-icon">◈</span>
+          <span class="wallet-details">
+            <small>MY CREDITS</small>
+            <strong id="walletBalance">Loading...</strong>
+          </span>
+        </button>
+
+        <span class="online-status"><i></i> Workspace</span>
+
+        <div class="profile-avatar" id="profileAvatar">U</div>
+
+      </div>
+    </header>
+
+    <!-- INDEPENDENT CONTENT AREA -->
+    <section class="content-area">
+
+      <!-- HOME VIEW -->
+      <div id="homeView" class="view active-view">
+
+        <div class="welcome-section">
+
+          <div class="welcome-tag">
+            <span>✦</span> YOUR INTELLIGENT CREATIVE SPACE
+          </div>
+
+          <h1>What will you <span>create today?</span></h1>
+
+          <p>
+            Think bigger. Work smarter. Create without limits.<br>
+            Your ideas deserve powerful tools.
+          </p>
+
+        </div>
+
+        <div class="home-composer">
+
+          <textarea
+            id="homePrompt"
+            placeholder="Ask CREOVA AI anything. What would you like to create?"
+          ></textarea>
+
+          <div class="composer-bottom">
+
+            <div class="composer-tools">
+
+              <label class="attach-button" for="homeFile">
+                ＋ <span>Attach</span>
+              </label>
+
+              <input type="file" id="homeFile" hidden>
+
+              <span id="homeFileName" class="file-name"></span>
+
+            </div>
+
+            <div class="composer-actions">
+
+              <button
+                class="icon-button voice-button"
+                id="homeVoice"
+                title="Voice input"
+                type="button"
+              >🎙</button>
+
+              <button class="send-button" id="homeSend">
+                Send ↑
+              </button>
+
+            </div>
+
+          </div>
+        </div>
+
+        <div class="suggestion-row">
+
+          <button class="suggestion" data-prompt="Help me build a professional website">
+            🌐 Build a website
+          </button>
+
+          <button class="suggestion" data-prompt="Help me create a business plan">
+            💼 Create a business plan
+          </button>
+
+          <button class="suggestion" data-prompt="Help me write an engaging social media post">
+            ✍ Create content
+          </button>
+
+          <button class="suggestion" data-prompt="Help me understand a difficult topic">
+            🎓 Learn something
+          </button>
+
+        </div>
+
+        <div class="section-heading">
+          <div>
+            <h2>Explore your AI studios</h2>
+            <p>Dedicated workspaces for different kinds of work.</p>
+          </div>
+        </div>
+
+        <div class="studio-grid">
+
+          <button class="studio-card" data-view="website">
+            <div class="studio-icon purple">▣</div>
+            <h3>Website Creator</h3>
+            <p>Plan, design and build professional websites and web experiences.</p>
+            <span>Explore studio ↗</span>
+          </button>
+
+          <button class="studio-card" data-view="content">
+            <div class="studio-icon orange">✎</div>
+            <h3>Content Creator</h3>
+            <p>Create captions, scripts, campaigns and social media content.</p>
+            <span>Explore studio ↗</span>
+          </button>
+
+          <button class="studio-card" data-view="business">
+            <div class="studio-icon green">◈</div>
+            <h3>Business Assistant</h3>
+            <p>Develop ideas, business plans, strategies and growth plans.</p>
+            <span>Explore studio ↗</span>
+          </button>
+
+          <button class="studio-card" data-view="design">
+            <div class="studio-icon pink">✧</div>
+            <h3>Image & Design Studio</h3>
+            <p>Explore visual concepts, branding, logos and creative designs.</p>
+            <span>Explore studio ↗</span>
+          </button>
+
+          <button class="studio-card" data-view="writing">
+            <div class="studio-icon blue">▤</div>
+            <h3>Writing Studio</h3>
+            <p>Write, edit and improve professional documents and stories.</p>
+            <span>Explore studio ↗</span>
+          </button>
+
+          <button class="studio-card" data-view="coding">
+            <div class="studio-icon cyan">⌘</div>
+            <h3>Coding Assistant</h3>
+            <p>Learn programming, develop applications and solve code problems.</p>
+            <span>Explore studio ↗</span>
+          </button>
+
+          <button class="studio-card" data-view="documents">
+            <div class="studio-icon yellow">▧</div>
+            <h3>Documents & Files</h3>
+            <p>Organise, create and analyse your documents and files.</p>
+            <span>Explore studio ↗</span>
+          </button>
+
+          <button class="studio-card" data-view="presentation">
+            <div class="studio-icon purple">▥</div>
+            <h3>Presentation Maker</h3>
+            <p>Plan and create clear, professional presentations.</p>
+            <span>Explore studio ↗</span>
+          </button>
+
+          <button class="studio-card" data-view="study">
+            <div class="studio-icon green">◉</div>
+            <h3>Study Assistant</h3>
+            <p>Understand topics, practise questions and improve your learning.</p>
+            <span>Explore studio ↗</span>
+          </button>
+
+        </div>
+
+        <div class="platform-note">
+          <span>✦</span>
+          <div>
+            <strong>One platform. Many possibilities.</strong>
+            <p>CREOVA AI brings your creative and productivity tools together in one workspace.</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- SPECIALIST STUDIO VIEW -->
+      <div id="studioView" class="view">
+
+        <div class="studio-page">
+
+          <button class="back-button" id="backHome">
+            ← Back to AI Home
+          </button>
+
+          <div class="studio-page-icon" id="studioPageIcon">✦</div>
+
+          <div class="welcome-tag">
+            CREOVA AI SPECIALIST WORKSPACE
+          </div>
+
+          <h1 id="studioPageTitle">Your Studio</h1>
+
+          <p id="studioPageDescription"></p>
+
+          <div class="development-card">
+
+            <div class="development-symbol">✦</div>
+
+            <h2>Your dedicated workspace</h2>
+
+            <p>
+              This studio is part of the CREOVA AI platform.
+              Its specialist tools and AI capabilities are being
+              connected and developed.
+            </p>
+
+            <span class="development-status">
+              STUDIO SETUP IN PROGRESS
+            </span>
+
+          </div>
+
         </div>
       </div>
-    </div>
-    <p class="disclaimer">CREOVA AI preview interface. Live AI responses and file analysis require backend connection.</p>
-  </div>
 
-  <div id="settingsView" class="view">
-    <div class="settings-page">
-      <div class="welcome-tag">YOUR ACCOUNT</div>
-      <h1>Account Settings</h1>
-      <p>Manage your CREOVA AI account and workspace.</p>
-      <div class="settings-card">
-        <h3>Account information</h3>
-        <p>Your account profile and security settings will appear here.</p>
+      <!-- GENERAL AI CHAT -->
+      <div id="chatView" class="view">
+
+        <div class="chat-heading">
+
+          <div class="welcome-tag">
+            CREOVA AI ASSISTANT
+          </div>
+
+          <h1>Let's work on your idea.</h1>
+
+          <p>
+            Ask a question, explore an idea or get help with a task.
+          </p>
+
+        </div>
+
+        <div id="chatMessages" class="chat-messages"></div>
+
+        <div class="chat-composer">
+
+          <textarea
+            id="chatPrompt"
+            placeholder="Message CREOVA AI..."
+            rows="2"
+          ></textarea>
+
+          <div class="composer-bottom">
+
+            <div class="composer-tools">
+
+              <label class="attach-button" for="chatFile">
+                ＋ Attach file
+              </label>
+
+              <input type="file" id="chatFile" hidden>
+
+              <span id="chatFileName" class="file-name"></span>
+
+            </div>
+
+            <div class="composer-actions">
+
+              <button
+                class="icon-button voice-button"
+                id="chatVoice"
+                title="Voice input"
+                type="button"
+              >🎙</button>
+
+              <button class="send-button" id="chatSend">
+                Send ↑
+              </button>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <p class="disclaimer">
+          CREOVA AI can make mistakes. Verify important information.
+        </p>
+
       </div>
-      <div class="settings-card">
-        <h3>Subscription</h3>
-        <p>Current plan: <strong>Free</strong></p>
-        <button class="send-button" id="settingsUpgrade">Explore Plans</button>
+
+      <!-- WALLET VIEW -->
+      <div id="walletView" class="view">
+
+        <div class="settings-page">
+
+          <div class="welcome-tag">YOUR CREDITS</div>
+
+          <h1>My Wallet</h1>
+
+          <p>
+            Manage your CREOVA AI credits and view your transaction history.
+          </p>
+
+          <div class="settings-card">
+
+            <h3>Available balance</h3>
+
+            <h1 id="walletPageBalance">Loading...</h1>
+
+            <p>
+              Your credits are used for eligible premium AI tools.
+              General AI chat does not deduct wallet credits.
+            </p>
+
+          </div>
+
+          <div class="settings-card">
+
+            <h3>Transaction History</h3>
+
+            <p>
+              View your credit purchases, usage deductions and transaction records.
+            </p>
+
+            <div id="walletTransactions">
+              <p>Your transaction history will appear here.</p>
+            </div>
+
+            <button class="send-button" id="refreshWallet">
+              Refresh Wallet
+            </button>
+
+          </div>
+
+        </div>
+
       </div>
-      <div class="settings-card">
-        <h3>Security</h3>
-        <p>Account security and sign-out controls will be connected here.</p>
+
+      <!-- ACCOUNT SETTINGS -->
+      <div id="settingsView" class="view">
+
+        <div class="settings-page">
+
+          <div class="welcome-tag">YOUR ACCOUNT</div>
+
+          <h1>Account Settings</h1>
+
+          <p>
+            Manage your CREOVA AI account and workspace.
+          </p>
+
+          <div class="settings-card">
+            <h3>Account information</h3>
+            <p>Your account profile and security settings will appear here.</p>
+          </div>
+
+          <div class="settings-card">
+            <h3>Subscription</h3>
+            <p>Current plan: <strong>Free</strong></p>
+            <button class="send-button" id="settingsUpgrade">
+              Explore Plans
+            </button>
+          </div>
+
+          <div class="settings-card">
+            <h3>Security</h3>
+            <p>Account security and sign-out controls will be connected here.</p>
+          </div>
+
+        </div>
+
       </div>
-    </div>
-  </div>
 
-</section>
-```
+    </section>
 
-&#x20; \</main> \</div>
+  </main>
 
-\<div class="mobile-overlay" id="mobileOverlay">\</div> \<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js"><script src="workspace.js"></script></script>
+</div>
 
+<!-- MOBILE SIDEBAR OVERLAY -->
+<div class="mobile-overlay" id="mobileOverlay"></div>
+
+<!-- LOAD LIBRARIES AND APPLICATION FILES -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="workspace.js"></script>
+
+<!-- AUTHENTICATION AND INACTIVITY PROTECTION -->
 <script>
 document.addEventListener("DOMContentLoaded", async function () {
 
-    // Keep the workspace hidden until authentication is checked.
-    document.body.style.visibility = "hidden";
+  document.body.style.visibility = "hidden";
 
-    const config = window.CREOVA_CONFIG;
+  const config = window.CREOVA_CONFIG;
 
-    if (
-        !config ||
-        !config.SUPABASE_URL ||
-        !config.SUPABASE_PUBLISHABLE_KEY ||
-        !window.supabase
-    ) {
-        window.location.replace("login.html");
-        return;
-    }
+  if (
+    !config ||
+    !config.SUPABASE_URL ||
+    !config.SUPABASE_PUBLISHABLE_KEY ||
+    !window.supabase
+  ) {
+    window.location.replace("login.html");
+    return;
+  }
 
-    const supabaseClient = window.supabase.createClient(
-        config.SUPABASE_URL.trim(),
-        config.SUPABASE_PUBLISHABLE_KEY.trim()
-    );
+  const supabaseClient = window.supabase.createClient(
+    config.SUPABASE_URL.trim(),
+    config.SUPABASE_PUBLISHABLE_KEY.trim()
+  );
 
-    const LOGIN_PAGE = "login.html";
-    const TIMEOUT_DURATION = 30 * 60 * 1000;
-    const ACTIVITY_KEY = "creova_last_activity";
+  const LOGIN_PAGE = "login.html";
+  const TIMEOUT_DURATION = 30 * 60 * 1000;
+  const ACTIVITY_KEY = "creova_last_activity";
 
-    // Check whether the customer is logged in.
+  try {
+
     const { data, error } = await supabaseClient.auth.getSession();
 
     if (error || !data.session) {
-        window.location.replace(LOGIN_PAGE);
-        return;
+      window.location.replace(LOGIN_PAGE);
+      return;
     }
 
     let logoutTimer;
+    let activityWriteTimer;
 
-    // Sign out automatically.
     async function automaticLogout() {
 
-        clearTimeout(logoutTimer);
+      clearTimeout(logoutTimer);
 
-        await supabaseClient.auth.signOut();
+      await supabaseClient.auth.signOut();
 
-        window.location.replace(
-            LOGIN_PAGE + "?reason=inactive"
-        );
+      window.location.replace(
+        LOGIN_PAGE + "?reason=inactive"
+      );
+
     }
 
-    // Check how long the customer has been inactive.
     function checkInactivity() {
 
-        const lastActivity = Number(
-            localStorage.getItem(ACTIVITY_KEY) || Date.now()
-        );
+      const lastActivity = Number(
+        localStorage.getItem(ACTIVITY_KEY) || Date.now()
+      );
 
-        const inactiveTime = Date.now() - lastActivity;
+      const inactiveTime = Date.now() - lastActivity;
 
-        if (inactiveTime >= TIMEOUT_DURATION) {
-            automaticLogout();
-            return;
-        }
+      if (inactiveTime >= TIMEOUT_DURATION) {
+        automaticLogout();
+        return;
+      }
 
-        clearTimeout(logoutTimer);
+      clearTimeout(logoutTimer);
 
-        logoutTimer = setTimeout(
-            automaticLogout,
-            TIMEOUT_DURATION - inactiveTime
-        );
+      logoutTimer = setTimeout(
+        automaticLogout,
+        TIMEOUT_DURATION - inactiveTime
+      );
+
     }
 
-    // Record customer activity.
     function recordActivity() {
 
+      clearTimeout(activityWriteTimer);
+
+      activityWriteTimer = setTimeout(() => {
+
         localStorage.setItem(
-            ACTIVITY_KEY,
-            Date.now().toString()
+          ACTIVITY_KEY,
+          Date.now().toString()
         );
 
-        checkInactivity();
+      }, 1000);
+
+      checkInactivity();
+
     }
 
-    // Track normal customer activity.
     [
-        "click",
-        "mousemove",
-        "keydown",
-        "scroll",
-        "touchstart"
+      "click",
+      "mousemove",
+      "keydown",
+      "scroll",
+      "touchstart"
     ].forEach(eventName => {
 
-        document.addEventListener(
-            eventName,
-            recordActivity,
-            { passive: true }
-        );
+      document.addEventListener(
+        eventName,
+        recordActivity,
+        { passive: true }
+      );
 
     });
 
-    // Keep activity synchronised across browser tabs.
     window.addEventListener("storage", event => {
 
-        if (event.key === ACTIVITY_KEY) {
-            checkInactivity();
-        }
+      if (event.key === ACTIVITY_KEY) {
+        checkInactivity();
+      }
 
     });
 
-    // Check again when the customer returns to the tab.
     document.addEventListener("visibilitychange", () => {
 
-        if (!document.hidden) {
-            checkInactivity();
-        }
+      if (!document.hidden) {
+        checkInactivity();
+      }
 
     });
 
-    // Start the inactivity countdown.
     if (!localStorage.getItem(ACTIVITY_KEY)) {
-        recordActivity();
-    } else {
-        checkInactivity();
+
+      localStorage.setItem(
+        ACTIVITY_KEY,
+        Date.now().toString()
+      );
+
     }
 
-    // Show the workspace after authentication succeeds.
+    checkInactivity();
+
     document.body.style.visibility = "visible";
+
+  } catch (error) {
+
+    console.error("Workspace authentication error:", error);
+
+    window.location.replace(LOGIN_PAGE);
+
+  }
 
 });
 </script>
 
-<script src="workspace.js"></script> \</body> \</html>
+</body>
+</html>
