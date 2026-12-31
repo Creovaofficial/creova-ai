@@ -1,12 +1,22 @@
-// ========================================
-// CREOVA AI - WORKING GENERAL AI WORKSPACE
-// ========================================
+// ======================================================
+// CREOVA AI - WORKSPACE APPLICATION
+// Wallet Integration + General AI + Workspace Navigation
+// ======================================================
 
 document.addEventListener("DOMContentLoaded", async () => {
 
+    // ==================================================
+    // 1. INITIALIZATION
+    // ==================================================
+
     const config = window.CREOVA_CONFIG;
 
-    if (!config || !window.supabase) {
+    if (
+        !config ||
+        !config.SUPABASE_URL ||
+        !config.SUPABASE_PUBLISHABLE_KEY ||
+        !window.supabase
+    ) {
         alert("CREOVA AI could not load its connection settings.");
         return;
     }
@@ -16,61 +26,436 @@ document.addEventListener("DOMContentLoaded", async () => {
         config.SUPABASE_PUBLISHABLE_KEY.trim()
     );
 
-    // Workspace elements
+    // ==================================================
+    // 2. HTML ELEMENTS
+    // ==================================================
+
     const homeView = document.getElementById("homeView");
     const chatView = document.getElementById("chatView");
     const studioView = document.getElementById("studioView");
     const settingsView = document.getElementById("settingsView");
+    const walletView = document.getElementById("walletView");
 
     const chatMessages = document.getElementById("chatMessages");
+
     const chatPrompt = document.getElementById("chatPrompt");
     const homePrompt = document.getElementById("homePrompt");
 
     const chatSend = document.getElementById("chatSend");
     const homeSend = document.getElementById("homeSend");
 
+    const walletButton = document.getElementById("walletButton");
+    const walletBalance = document.getElementById("walletBalance");
+    const walletPageBalance = document.getElementById("walletPageBalance");
+    const walletTransactions = document.getElementById("walletTransactions");
+    const refreshWallet = document.getElementById("refreshWallet");
+
     const breadcrumbTitle = document.getElementById("breadcrumbTitle");
 
     const menuButton = document.getElementById("menuButton");
     const closeSidebar = document.getElementById("closeSidebar");
     const mobileOverlay = document.getElementById("mobileOverlay");
-
     const sidebar = document.querySelector(".sidebar");
 
     const studioPageTitle = document.getElementById("studioPageTitle");
-    const studioPageDescription =
-        document.getElementById("studioPageDescription");
-
+    const studioPageDescription = document.getElementById("studioPageDescription");
     const studioPageIcon = document.getElementById("studioPageIcon");
 
     const newChat = document.getElementById("newChat");
 
+    const profileAvatar = document.getElementById("profileAvatar");
+
+    // ==================================================
+    // 3. APPLICATION STATE
+    // ==================================================
+
+    let currentUser = null;
+
     let conversation = [];
+
     let isSending = false;
 
-    // Check login session
-    const {
-        data: { session },
-        error: sessionError
-    } = await supabaseClient.auth.getSession();
+    let currentWalletBalance = 0;
 
-    if (sessionError || !session) {
-        window.location.replace("login.html");
-        return;
-    }
+    // ==================================================
+    // 4. GENERAL HELPERS
+    // ==================================================
 
-    // Display notifications
     function notify(message) {
         alert(message);
     }
 
-    // Switch workspace views
+    function formatCredits(amount) {
+        return Number(amount || 0).toLocaleString("en-US");
+    }
+
+    function formatDate(dateValue) {
+        if (!dateValue) return "Date unavailable";
+
+        const date = new Date(dateValue);
+
+        if (Number.isNaN(date.getTime())) {
+            return "Date unavailable";
+        }
+
+        return date.toLocaleString("en-NG", {
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+            hour: "2-digit",
+            minute: "2-digit"
+        });
+    }
+
+    function setButtonLoading(button, loading, originalText) {
+        if (!button) return;
+
+        button.disabled = loading;
+
+        if (loading) {
+            button.textContent = "Please wait...";
+        } else {
+            button.textContent = originalText;
+        }
+    }
+
+    // ==================================================
+    // 5. AUTHENTICATION
+    // ==================================================
+
+    async function initializeAuthentication() {
+
+        const {
+            data: { session },
+            error
+        } = await supabaseClient.auth.getSession();
+
+        if (error || !session) {
+            window.location.replace("login.html");
+            return false;
+        }
+
+        currentUser = session.user;
+
+        return true;
+    }
+
+    // ==================================================
+    // 6. USER PROFILE
+    // ==================================================
+
+    async function loadUserProfile() {
+
+        if (!currentUser) return;
+
+        const { data, error } = await supabaseClient
+            .from("profiles")
+            .select("full_name")
+            .eq("id", currentUser.id)
+            .maybeSingle();
+
+        if (error) {
+            console.warn("Profile loading issue:", error.message);
+        }
+
+        const name =
+            data?.full_name ||
+            currentUser.email?.split("@")[0] ||
+            "User";
+
+        if (profileAvatar) {
+            profileAvatar.textContent =
+                name.trim().charAt(0).toUpperCase() || "U";
+
+            profileAvatar.title = name;
+        }
+    }
+
+    // ==================================================
+    // 7. WALLET BALANCE
+    // ==================================================
+
+    async function loadWalletBalance() {
+
+        if (!currentUser) return;
+
+        if (walletBalance) {
+            walletBalance.textContent = "Loading...";
+        }
+
+        if (walletPageBalance) {
+            walletPageBalance.textContent = "Loading...";
+        }
+
+        const { data, error } = await supabaseClient
+            .from("credit_wallets")
+            .select("balance")
+            .eq("user_id", currentUser.id)
+            .maybeSingle();
+
+        if (error) {
+
+            console.error("Wallet loading error:", error);
+
+            if (walletBalance) {
+                walletBalance.textContent = "Unavailable";
+            }
+
+            if (walletPageBalance) {
+                walletPageBalance.textContent = "Unavailable";
+            }
+
+            return;
+        }
+
+        if (!data) {
+
+            currentWalletBalance = 0;
+
+        } else {
+
+            currentWalletBalance = Number(data.balance || 0);
+
+        }
+
+        const formattedBalance = formatCredits(currentWalletBalance);
+
+        if (walletBalance) {
+            walletBalance.textContent = formattedBalance;
+        }
+
+        if (walletPageBalance) {
+            walletPageBalance.textContent = formattedBalance;
+        }
+
+    }
+
+    // ==================================================
+    // 8. WALLET TRANSACTION HISTORY
+    // ==================================================
+
+    async function loadWalletTransactions() {
+
+        if (!currentUser || !walletTransactions) return;
+
+        walletTransactions.textContent = "Loading transactions...";
+
+        const { data, error } = await supabaseClient
+            .from("credit_transactions")
+            .select(`
+                id,
+                transaction_type,
+                amount,
+                balance_after,
+                description,
+                reference_id,
+                created_at
+            `)
+            .eq("user_id", currentUser.id)
+            .order("created_at", { ascending: false })
+            .limit(50);
+
+        if (error) {
+
+            console.error("Transaction loading error:", error);
+
+            walletTransactions.textContent =
+                "Unable to load transaction history. Please try again.";
+
+            return;
+        }
+
+        if (!data || data.length === 0) {
+
+            walletTransactions.textContent =
+                "You do not have any transactions yet.";
+
+            return;
+        }
+
+        walletTransactions.innerHTML = "";
+
+        const transactionList = document.createElement("div");
+
+        transactionList.className = "transaction-list";
+
+        data.forEach(transaction => {
+
+            const row = document.createElement("div");
+
+            row.className = "transaction-row";
+
+            const description = document.createElement("div");
+
+            description.className = "transaction-description";
+
+            const title = document.createElement("strong");
+
+            title.textContent =
+                transaction.description ||
+                transaction.transaction_type ||
+                "Credit transaction";
+
+            const date = document.createElement("small");
+
+            date.textContent = formatDate(transaction.created_at);
+
+            description.appendChild(title);
+            description.appendChild(date);
+
+            const amountContainer = document.createElement("div");
+
+            amountContainer.className = "transaction-amount";
+
+            const amount = Number(transaction.amount || 0);
+
+            const type = String(
+                transaction.transaction_type || ""
+            ).toLowerCase();
+
+            const isCredit =
+                amount > 0 ||
+                type.includes("purchase") ||
+                type.includes("credit") ||
+                type.includes("deposit");
+
+            const sign = isCredit ? "+" : "−";
+
+            const amountText = document.createElement("strong");
+
+            amountText.textContent =
+                sign + formatCredits(Math.abs(amount)) + " credits";
+
+            const balance = document.createElement("small");
+
+            balance.textContent =
+                "Balance: " +
+                formatCredits(transaction.balance_after);
+
+            amountContainer.appendChild(amountText);
+            amountContainer.appendChild(balance);
+
+            row.appendChild(description);
+            row.appendChild(amountContainer);
+
+            transactionList.appendChild(row);
+
+        });
+
+        walletTransactions.appendChild(transactionList);
+
+    }
+
+    // ==================================================
+    // 9. REFRESH WALLET
+    // ==================================================
+
+    async function refreshWalletData() {
+
+        if (refreshWallet) {
+            refreshWallet.disabled = true;
+            refreshWallet.textContent = "Refreshing...";
+        }
+
+        await loadWalletBalance();
+
+        await loadWalletTransactions();
+
+        if (refreshWallet) {
+            refreshWallet.disabled = false;
+            refreshWallet.textContent = "↻ Refresh Wallet";
+        }
+
+    }
+
+    // ==================================================
+    // 10. WORKSPACE NAVIGATION
+    // ==================================================
+
+    const studioInformation = {
+
+        website: {
+            title: "Website Creator",
+            icon: "▣",
+            description:
+                "Plan, design and build professional websites and web experiences."
+        },
+
+        content: {
+            title: "Content Creator",
+            icon: "✎",
+            description:
+                "Create captions, scripts, campaigns and social media content."
+        },
+
+        business: {
+            title: "Business Assistant",
+            icon: "◈",
+            description:
+                "Develop business ideas, plans, strategies and growth opportunities."
+        },
+
+        design: {
+            title: "Image & Design Studio",
+            icon: "✧",
+            description:
+                "Explore visual concepts, branding, logos and creative designs."
+        },
+
+        writing: {
+            title: "Writing Studio",
+            icon: "▤",
+            description:
+                "Write, edit and improve professional documents and stories."
+        },
+
+        coding: {
+            title: "Coding Assistant",
+            icon: "⌘",
+            description:
+                "Learn programming, develop applications and solve coding problems."
+        },
+
+        documents: {
+            title: "Documents & Files",
+            icon: "▧",
+            description:
+                "Organise, create and analyse your documents and files."
+        },
+
+        presentation: {
+            title: "Presentation Maker",
+            icon: "▥",
+            description:
+                "Plan and create clear, professional presentations."
+        },
+
+        study: {
+            title: "Study Assistant",
+            icon: "◉",
+            description:
+                "Understand topics, practise questions and improve your learning."
+        }
+
+    };
+
     function showView(viewName, title) {
 
-        [homeView, chatView, studioView, settingsView]
-            .forEach(view => {
-                if (view) view.classList.remove("active-view");
-            });
+        const views = [
+            homeView,
+            chatView,
+            studioView,
+            settingsView,
+            walletView
+        ];
+
+        views.forEach(view => {
+
+            if (view) {
+                view.classList.remove("active-view");
+            }
+
+        });
 
         const selectedView = document.getElementById(viewName);
 
@@ -82,323 +467,671 @@ document.addEventListener("DOMContentLoaded", async () => {
             breadcrumbTitle.textContent = title;
         }
 
+        document.querySelectorAll(".nav-item").forEach(button => {
+
+            button.classList.remove("active");
+
+            if (button.dataset.view === title.toLowerCase()) {
+                button.classList.add("active");
+            }
+
+        });
+
         if (window.innerWidth <= 768) {
+
             sidebar?.classList.remove("open");
+
             mobileOverlay?.classList.remove("active");
-        }
-    }
 
-    // Add a message to the conversation
-    function addMessage(text, sender) {
-
-        const message = document.createElement("div");
-
-        message.className = sender === "user"
-            ? "message user-message"
-            : "message assistant-message";
-
-        const paragraph = document.createElement("p");
-
-        paragraph.textContent = text;
-
-        message.appendChild(paragraph);
-        chatMessages.appendChild(message);
-
-        chatMessages.scrollTop = chatMessages.scrollHeight;
-    }
-
-    // Show loading message
-    function showLoading() {
-
-        const loading = document.createElement("div");
-
-        loading.className = "message assistant-message";
-        loading.id = "creovaLoading";
-
-        loading.textContent = "CREOVA AI is thinking...";
-
-        chatMessages.appendChild(loading);
-
-        chatMessages.scrollTop = chatMessages.scrollHeight;
-    }
-
-    function removeLoading() {
-        document.getElementById("creovaLoading")?.remove();
-    }
-
-    // Send a message to the real AI backend
-    async function sendMessage(input, sourceButton) {
-
-        const text = input.value.trim();
-
-        if (!text) {
-            notify("Please enter a message first.");
-            return;
         }
 
-        if (isSending) return;
-
-        if (text.length > 12000) {
-            notify("Your message cannot exceed 12,000 characters.");
-            return;
-        }
-
-        if (text.length > 2000) {
-            const credits =
-                text.length <= 4000 ? 2 :
-                text.length <= 8000 ? 4 : 6;
-
-            const confirmed = confirm(
-                `This message requires ${credits} credits. Continue?`
-            );
-
-            if (!confirmed) return;
-        }
-
-        isSending = true;
-
-        if (sourceButton) {
-            sourceButton.disabled = true;
-            sourceButton.textContent = "Sending...";
-        }
-
-        // Switch to assistant chat
-        showView("chatView", "AI Assistant");
-
-        addMessage(text, "user");
-
-        conversation.push({
-            role: "user",
-            content: text
-        });
-
-        input.value = "";
-
-        showLoading();
-
-        try {
-
-            // Get current login session
-            const {
-                data: { session },
-                error: sessionError
-            } = await supabaseClient.auth.getSession();
-
-            if (sessionError || !session) {
-                throw new Error("Your session has expired. Please log in again.");
-            }
-
-            // Call Supabase Edge Function
-            const { data, error } =
-                await supabaseClient.functions.invoke(
-                    "creova-general-ai",
-                    {
-                        body: {
-                            messages: conversation
-                        }
-                    }
-                );
-
-            removeLoading();
-
-            if (error) {
-                throw new Error(
-                    data?.error || error.message ||
-                    "Unable to contact CREOVA AI."
-                );
-            }
-
-            if (!data || !data.success || !data.answer) {
-                throw new Error(
-                    data?.error || "CREOVA AI could not generate a response."
-                );
-            }
-
-            // Display real AI answer
-            addMessage(data.answer, "assistant");
-
-            conversation.push({
-                role: "assistant",
-                content: data.answer
-            });
-
-            // Show remaining credits
-            if (typeof data.remaining_credits !== "undefined") {
-                console.log(
-                    "Remaining CREOVA credits:",
-                    data.remaining_credits
-                );
-            }
-
-        } catch (error) {
-
-            removeLoading();
-
-            console.error("CREOVA AI request error:", error);
-
-            addMessage(
-                "Sorry, I couldn't complete your request. " +
-                error.message,
-                "assistant"
-            );
-
-            // Remove failed user message from conversation history
-            conversation.pop();
-
-            if (
-                error.message.toLowerCase().includes("session")
-            ) {
-                await supabaseClient.auth.signOut();
-                window.location.replace("login.html");
-            }
-
-        } finally {
-
-            isSending = false;
-
-            if (sourceButton) {
-                sourceButton.disabled = false;
-                sourceButton.textContent = "Send ↑";
-            }
-        }
     }
 
-    // Home message box
-    if (homeSend && homePrompt) {
-        homeSend.addEventListener("click", () => {
-            sendMessage(homePrompt, homeSend);
-        });
+    // ==================================================
+    // 11. OPEN SPECIALIST STUDIOS
+    // ==================================================
 
-        homePrompt.addEventListener("keydown", event => {
-            if (event.key === "Enter" && !event.shiftKey) {
-                event.preventDefault();
-                sendMessage(homePrompt, homeSend);
-            }
-        });
+    function openStudio(studioName) {
+
+        const studio = studioInformation[studioName];
+
+        if (!studio) return;
+
+        if (studioPageTitle) {
+            studioPageTitle.textContent = studio.title;
+        }
+
+        if (studioPageDescription) {
+            studioPageDescription.textContent = studio.description;
+        }
+
+        if (studioPageIcon) {
+            studioPageIcon.textContent = studio.icon;
+        }
+
+        showView("studioView", studio.title);
+
     }
 
-    // Assistant message box
-    if (chatSend && chatPrompt) {
-        chatSend.addEventListener("click", () => {
-            sendMessage(chatPrompt, chatSend);
-        });
+    // ==================================================
+    // 12. NAVIGATION BUTTONS
+    // ==================================================
 
-        chatPrompt.addEventListener("keydown", event => {
-            if (event.key === "Enter" && !event.shiftKey) {
-                event.preventDefault();
-                sendMessage(chatPrompt, chatSend);
-            }
-        });
-    }
-
-    // Navigation buttons
     document.querySelectorAll("[data-view]").forEach(button => {
 
         button.addEventListener("click", () => {
 
             const view = button.dataset.view;
 
-            document.querySelectorAll(".nav-item")
-                .forEach(item => item.classList.remove("active"));
-
-            if (button.classList.contains("nav-item")) {
-                button.classList.add("active");
-            }
-
             if (view === "home") {
+
                 showView("homeView", "AI Home");
-            }
 
-            else if (view === "assistant") {
+            } else if (view === "assistant") {
+
                 showView("chatView", "AI Assistant");
+
+            } else if (studioInformation[view]) {
+
+                openStudio(view);
+
             }
 
-            else {
-
-                const studios = {
-                    website: ["Website Creator", "▣"],
-                    content: ["Content Creator", "✎"],
-                    business: ["Business Assistant", "◈"],
-                    design: ["Image & Design Studio", "✧"],
-                    writing: ["Writing Studio", "▤"],
-                    coding: ["Coding Assistant", "⌘"],
-                    documents: ["Documents & Files", "▧"],
-                    presentation: ["Presentation Maker", "▥"],
-                    study: ["Study Assistant", "◉"]
-                };
-
-                const studio = studios[view];
-
-                if (studio) {
-                    studioPageTitle.textContent = studio[0];
-                    studioPageIcon.textContent = studio[1];
-
-                    studioPageDescription.textContent =
-                        studio[0] + " is part of the CREOVA AI platform.";
-
-                    showView("studioView", studio[0]);
-                }
-            }
         });
+
     });
 
-    // Return from studio to home
-    document.getElementById("backHome")?.addEventListener("click", () => {
-        showView("homeView", "AI Home");
-    });
-
-    // Quick suggestions
-    document.querySelectorAll("[data-prompt]").forEach(button => {
-        button.addEventListener("click", () => {
-            homePrompt.value = button.dataset.prompt;
-            homePrompt.focus();
+    if (backHome) {
+        backHome.addEventListener("click", () => {
+            showView("homeView", "AI Home");
         });
-    });
+    }
 
-    // New chat
-    newChat?.addEventListener("click", () => {
+    // ==================================================
+    // 13. WALLET NAVIGATION
+    // ==================================================
 
-        conversation = [];
+    if (walletButton) {
 
-        chatMessages.innerHTML = "";
-        chatPrompt.value = "";
-        homePrompt.value = "";
+        walletButton.addEventListener("click", async () => {
 
-        showView("homeView", "AI Home");
-    });
+            showView("walletView", "My Wallet");
 
-    // Settings
-    document.getElementById("settingsButton")
-        ?.addEventListener("click", () => {
+            await refreshWalletData();
+
+        });
+
+    }
+
+    if (refreshWallet) {
+
+        refreshWallet.addEventListener("click", refreshWalletData);
+
+    }
+
+    // ==================================================
+    // 14. ACCOUNT SETTINGS
+    // ==================================================
+
+    const settingsButton = document.getElementById("settingsButton");
+
+    if (settingsButton) {
+
+        settingsButton.addEventListener("click", () => {
+
             showView("settingsView", "Account Settings");
+
         });
 
-    document.getElementById("settingsUpgrade")
-        ?.addEventListener("click", () => {
-            notify("CREOVA AI payment plans are being prepared.");
+    }
+
+    const upgradeButton = document.getElementById("upgradeButton");
+
+    const settingsUpgrade = document.getElementById("settingsUpgrade");
+
+    function openCreditPackages() {
+
+        window.location.href = "pricing.html";
+
+    }
+
+    if (upgradeButton) {
+        upgradeButton.addEventListener("click", openCreditPackages);
+    }
+
+    if (settingsUpgrade) {
+        settingsUpgrade.addEventListener("click", openCreditPackages);
+    }
+
+    // ==================================================
+    // 15. MOBILE SIDEBAR
+    // ==================================================
+
+    if (menuButton) {
+
+        menuButton.addEventListener("click", () => {
+
+            sidebar?.classList.add("open");
+
+            mobileOverlay?.classList.add("active");
+
         });
 
-    document.getElementById("upgradeButton")
-        ?.addEventListener("click", () => {
-            notify("CREOVA AI payment plans are being prepared.");
-        });
+    }
 
-    // Mobile sidebar
-    menuButton?.addEventListener("click", () => {
-        sidebar?.classList.add("open");
-        mobileOverlay?.classList.add("active");
-    });
+    function closeMobileSidebar() {
 
-    closeSidebar?.addEventListener("click", () => {
         sidebar?.classList.remove("open");
+
         mobileOverlay?.classList.remove("active");
+
+    }
+
+    if (closeSidebar) {
+        closeSidebar.addEventListener("click", closeMobileSidebar);
+    }
+
+    if (mobileOverlay) {
+        mobileOverlay.addEventListener("click", closeMobileSidebar);
+    }
+
+    // ==================================================
+    // 16. CHAT MESSAGE DISPLAY
+    // ==================================================
+
+    function addMessage(text, sender) {
+
+        if (!chatMessages) return;
+
+        const message = document.createElement("div");
+
+        message.className =
+            sender === "user"
+                ? "message user-message"
+                : "message assistant-message";
+
+        const paragraph = document.createElement("p");
+
+        paragraph.textContent = text;
+
+        message.appendChild(paragraph);
+
+        chatMessages.appendChild(message);
+
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+
+    }
+
+    // ==================================================
+    // 17. LOADING MESSAGE
+    // ==================================================
+
+    function showThinkingMessage() {
+
+        if (!chatMessages) return null;
+
+        const message = document.createElement("div");
+
+        message.className = "message assistant-message";
+
+        message.id = "creovaThinking";
+
+        const paragraph = document.createElement("p");
+
+        paragraph.textContent = "CREOVA AI is thinking...";
+
+        message.appendChild(paragraph);
+
+        chatMessages.appendChild(message);
+
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+
+        return message;
+
+    }
+
+    // ==================================================
+    // 18. READ EDGE FUNCTION ERROR
+    // ==================================================
+
+    async function getFunctionError(error, data) {
+
+        if (data?.error) {
+            return data.error;
+        }
+
+        if (error?.context) {
+
+            try {
+
+                const response = error.context.clone
+                    ? error.context.clone()
+                    : error.context;
+
+                if (response.json) {
+
+                    const body = await response.json();
+
+                    if (body?.error) {
+                        return body.error;
+                    }
+
+                    if (body?.message) {
+                        return body.message;
+                    }
+
+                }
+
+            } catch (parseError) {
+
+                console.warn(
+                    "Could not read function error response:",
+                    parseError
+                );
+
+            }
+
+        }
+
+        return error?.message || "An unexpected AI service error occurred.";
+
+    }
+
+    // ==================================================
+    // 19. GENERAL AI REQUEST
+    // ==================================================
+
+    async function sendMessage(text) {
+
+        text = String(text || "").trim();
+
+        if (!text || isSending) return;
+
+        if (!currentUser) {
+
+            notify("Please sign in again to continue.");
+
+            window.location.replace("login.html");
+
+            return;
+
+        }
+
+        isSending = true;
+
+        if (chatSend) chatSend.disabled = true;
+
+        if (homeSend) homeSend.disabled = true;
+
+        // General AI is free.
+        // No wallet credits are deducted here.
+
+        conversation.push({
+            role: "user",
+            content: text
+        });
+
+        addMessage(text, "user");
+
+        const thinkingMessage = showThinkingMessage();
+
+        try {
+
+            const { data, error } = await supabaseClient.functions.invoke(
+                "creova-general-ai",
+                {
+                    body: {
+                        messages: conversation
+                    }
+                }
+            );
+
+            if (thinkingMessage) {
+                thinkingMessage.remove();
+            }
+
+            if (error) {
+
+                const errorMessage = await getFunctionError(
+                    error,
+                    data
+                );
+
+                throw new Error(errorMessage);
+
+            }
+
+            if (data?.error) {
+                throw new Error(data.error);
+            }
+
+            if (!data?.success || !data?.answer) {
+
+                throw new Error(
+                    "CREOVA AI could not produce a response. Please try again."
+                );
+
+            }
+
+            const answer = String(data.answer);
+
+            conversation.push({
+                role: "assistant",
+                content: answer
+            });
+
+            addMessage(answer, "assistant");
+
+            // General AI does not deduct credits.
+            // Refresh the displayed wallet balance without charging.
+
+            loadWalletBalance();
+
+        } catch (error) {
+
+            console.error("CREOVA AI error:", error);
+
+            conversation.pop();
+
+            if (thinkingMessage) {
+                thinkingMessage.remove();
+            }
+
+            addMessage(
+                "I'm sorry, I couldn't complete your request.\n\n" +
+                error.message +
+                "\n\nPlease try again.",
+                "assistant"
+            );
+
+        } finally {
+
+            isSending = false;
+
+            if (chatSend) chatSend.disabled = false;
+
+            if (homeSend) homeSend.disabled = false;
+
+            chatPrompt?.focus();
+
+        }
+
+    }
+
+    // ==================================================
+    // 20. CHAT SEND BUTTON
+    // ==================================================
+
+    if (chatSend) {
+
+        chatSend.addEventListener("click", async () => {
+
+            const text = chatPrompt?.value.trim();
+
+            if (!text) return;
+
+            chatPrompt.value = "";
+
+            await sendMessage(text);
+
+        });
+
+    }
+
+    // ==================================================
+    // 21. HOME SEND BUTTON
+    // ==================================================
+
+    if (homeSend) {
+
+        homeSend.addEventListener("click", async () => {
+
+            const text = homePrompt?.value.trim();
+
+            if (!text) return;
+
+            homePrompt.value = "";
+
+            showView("chatView", "AI Assistant");
+
+            await sendMessage(text);
+
+        });
+
+    }
+
+    // ==================================================
+    // 22. ENTER KEY TO SEND
+    // ==================================================
+
+    function setupEnterToSend(textarea, sendButton) {
+
+        if (!textarea || !sendButton) return;
+
+        textarea.addEventListener("keydown", event => {
+
+            if (
+                event.key === "Enter" &&
+                !event.shiftKey &&
+                !event.isComposing
+            ) {
+
+                event.preventDefault();
+
+                sendButton.click();
+
+            }
+
+        });
+
+    }
+
+    setupEnterToSend(chatPrompt, chatSend);
+
+    setupEnterToSend(homePrompt, homeSend);
+
+    // ==================================================
+    // 23. NEW CHAT
+    // ==================================================
+
+    if (newChat) {
+
+        newChat.addEventListener("click", () => {
+
+            conversation = [];
+
+            if (chatMessages) {
+                chatMessages.innerHTML = "";
+            }
+
+            if (chatPrompt) {
+                chatPrompt.value = "";
+            }
+
+            if (homePrompt) {
+                homePrompt.value = "";
+            }
+
+            showView("chatView", "AI Assistant");
+
+            if (chatPrompt) {
+                chatPrompt.focus();
+            }
+
+        });
+
+    }
+
+    // ==================================================
+    // 24. QUICK PROMPT SUGGESTIONS
+    // ==================================================
+
+    document.querySelectorAll(".suggestion").forEach(button => {
+
+        button.addEventListener("click", async () => {
+
+            const prompt = button.dataset.prompt;
+
+            if (!prompt) return;
+
+            showView("chatView", "AI Assistant");
+
+            await sendMessage(prompt);
+
+        });
+
     });
 
-    mobileOverlay?.addEventListener("click", () => {
-        sidebar?.classList.remove("open");
-        mobileOverlay.classList.remove("active");
-    });
+    // ==================================================
+    // 25. FILE NAME DISPLAY
+    // ==================================================
 
-    console.log("CREOVA AI General Assistant initialized.");
+    function setupFileInput(inputId, displayId) {
+
+        const input = document.getElementById(inputId);
+
+        const display = document.getElementById(displayId);
+
+        if (!input || !display) return;
+
+        input.addEventListener("change", () => {
+
+            const file = input.files?.[0];
+
+            display.textContent = file
+                ? file.name
+                : "";
+
+        });
+
+    }
+
+    setupFileInput("homeFile", "homeFileName");
+
+    setupFileInput("chatFile", "chatFileName");
+
+    // ==================================================
+    // 26. VOICE INPUT
+    // ==================================================
+
+    function setupVoiceInput(buttonId, textareaId) {
+
+        const button = document.getElementById(buttonId);
+
+        const textarea = document.getElementById(textareaId);
+
+        if (!button || !textarea) return;
+
+        const SpeechRecognition =
+            window.SpeechRecognition ||
+            window.webkitSpeechRecognition;
+
+        if (!SpeechRecognition) {
+
+            button.addEventListener("click", () => {
+
+                notify(
+                    "Voice input is not supported by this browser. " +
+                    "Please try a supported browser."
+                );
+
+            });
+
+            return;
+
+        }
+
+        const recognition = new SpeechRecognition();
+
+        recognition.lang = "en-NG";
+
+        recognition.continuous = false;
+
+        recognition.interimResults = false;
+
+        button.addEventListener("click", () => {
+
+            try {
+
+                recognition.start();
+
+                button.classList.add("listening");
+
+            } catch (error) {
+
+                console.warn("Voice recognition:", error);
+
+            }
+
+        });
+
+        recognition.onresult = event => {
+
+            const transcript =
+                event.results[0][0].transcript;
+
+            textarea.value =
+                textarea.value.trim()
+                    ? textarea.value.trim() + " " + transcript
+                    : transcript;
+
+        };
+
+        recognition.onerror = event => {
+
+            console.error("Voice input error:", event.error);
+
+            button.classList.remove("listening");
+
+        };
+
+        recognition.onend = () => {
+
+            button.classList.remove("listening");
+
+        };
+
+    }
+
+    setupVoiceInput("homeVoice", "homePrompt");
+
+    setupVoiceInput("chatVoice", "chatPrompt");
+
+    // ==================================================
+    // 27. AUTHENTICATION STATE CHANGES
+    // ==================================================
+
+    supabaseClient.auth.onAuthStateChange(
+        (event, session) => {
+
+            if (
+                event === "SIGNED_OUT" ||
+                !session
+            ) {
+
+                window.location.replace("login.html");
+
+            }
+
+        }
+    );
+
+    // ==================================================
+    // 28. START WORKSPACE
+    // ==================================================
+
+    const authenticated = await initializeAuthentication();
+
+    if (!authenticated) return;
+
+    await Promise.all([
+        loadUserProfile(),
+        loadWalletBalance(),
+        loadWalletTransactions()
+    ]);
+
+    showView("homeView", "AI Home");
+
+    console.log("CREOVA AI workspace initialized successfully.");
 
 });
