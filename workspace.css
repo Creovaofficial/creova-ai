@@ -1,4 +1,3 @@
-```css
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
 :root {
@@ -42,6 +41,11 @@ button {
   cursor: pointer;
 }
 
+button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
 /* =========================================
    APPLICATION LAYOUT
 ========================================= */
@@ -71,7 +75,7 @@ button {
   overflow-y: auto;
   overflow-x: hidden;
   position: relative;
-  z-index: 10;
+  z-index: 20;
   scrollbar-width: thin;
   scrollbar-color: #343b58 transparent;
 }
@@ -182,10 +186,6 @@ button {
   background: linear-gradient(100deg,rgba(143,108,255,.22),rgba(72,196,219,.08));
   color: white;
   border: 1px solid rgba(151,119,255,.16);
-}
-
-.nav-item:first-letter {
-  font-size: 17px;
 }
 
 .sidebar-bottom {
@@ -347,7 +347,7 @@ button {
 }
 
 /* =========================================
-   WALLET BUTTON IN TOP BAR
+   WALLET BUTTON
 ========================================= */
 
 .wallet-display {
@@ -393,7 +393,7 @@ button {
 }
 
 /* =========================================
-   CONTENT AREA AND SCROLLING
+   MAIN CONTENT SCROLLING
 ========================================= */
 
 .content-area {
@@ -403,7 +403,7 @@ button {
   width: 100%;
   max-width: 100%;
   margin: 0 auto;
-  padding: 55px 45px 75px;
+  padding: 45px 45px 55px;
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior: contain;
@@ -417,6 +417,19 @@ button {
 
 .active-view {
   display: block;
+}
+
+/*
+   When AI chat is active, the content area
+   becomes a fixed-height workspace.
+   Only the conversation itself scrolls.
+*/
+
+.content-area:has(#chatView.active-view) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 15px 30px 12px;
 }
 
 /* =========================================
@@ -443,8 +456,7 @@ button {
 .welcome-section h1,
 .studio-page h1,
 .chat-heading h1,
-.settings-page h1,
-.wallet-page h1 {
+.settings-page h1 {
   font-family: 'Space Grotesk',sans-serif;
   font-size: clamp(30px,4.5vw,49px);
   line-height: 1.15;
@@ -460,8 +472,7 @@ button {
 
 .welcome-section p,
 .chat-heading p,
-.settings-page > p,
-.wallet-page > p {
+.settings-page > p {
   color: var(--muted);
   font-size: 14px;
   line-height: 1.8;
@@ -469,12 +480,13 @@ button {
 }
 
 /* =========================================
-   HOME AND CHAT COMPOSERS
+   COMPOSERS
 ========================================= */
 
 .home-composer,
 .chat-composer {
-  max-width: 790px;
+  max-width: 900px;
+  width: 100%;
   margin: 0 auto;
   border: 1px solid rgba(160,135,255,.3);
   background: #111729;
@@ -485,8 +497,10 @@ button {
 
 .home-composer textarea,
 .chat-composer textarea {
+  display: block;
   width: 100%;
   min-height: 65px;
+  max-height: 180px;
   resize: vertical;
   border: 0;
   outline: none;
@@ -804,12 +818,14 @@ textarea::placeholder {
 }
 
 /* =========================================
-   GENERAL AI CHAT LAYOUT
+   GENERAL AI CHAT
 ========================================= */
 
 #chatView.active-view {
   display: flex;
   flex-direction: column;
+  flex: 1;
+  width: 100%;
   height: 100%;
   min-height: 0;
   overflow: hidden;
@@ -817,61 +833,102 @@ textarea::placeholder {
 
 .chat-heading {
   text-align: center;
-  padding: 25px 0 20px;
+  padding: 8px 0 13px;
   flex-shrink: 0;
 }
 
+.chat-heading .welcome-tag {
+  margin-bottom: 8px;
+}
+
+.chat-heading h1 {
+  font-size: clamp(23px,3vw,32px);
+  letter-spacing: -1px;
+}
+
+.chat-heading p {
+  font-size: 12px;
+  margin-top: 6px;
+}
+
+/*
+   Larger conversation reading area.
+   It uses all available vertical space.
+*/
+
 .chat-messages {
-  flex: 1;
-  min-height: 100px;
-  max-width: 790px;
+  flex: 1 1 0;
+  min-height: 0;
+  max-width: 1000px;
   width: 100%;
   margin: 0 auto;
-  padding: 5px 10px 20px;
+  padding: 12px 22px 25px;
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: #343b58 transparent;
+  scroll-behavior: smooth;
 }
 
 .message {
-  padding: 15px 17px;
-  border-radius: 13px;
-  margin: 12px 0;
-  max-width: 85%;
-  font-size: 13px;
-  line-height: 1.7;
+  padding: 16px 20px;
+  border-radius: 14px;
+  margin: 15px 0;
+  max-width: 88%;
+  font-size: 14px;
+  line-height: 1.85;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.message p {
+  margin: 0;
 }
 
 .user-message {
   margin-left: auto;
   background: #252344;
   border: 1px solid rgba(160,135,255,.2);
+  color: #f4f2ff;
 }
 
+.assistant-message,
 .ai-message {
+  margin-right: auto;
   background: #121a2b;
   border: 1px solid var(--border);
-  color: #d4d9e7;
+  color: #e0e5f2;
 }
+
+/*
+   Composer remains at the bottom.
+   It does not scroll away with messages.
+*/
 
 .chat-composer {
   position: relative;
-  bottom: auto;
-  flex-shrink: 0;
+  flex: 0 0 auto;
+  max-width: 1000px;
   width: 100%;
-  margin: 10px auto 0;
+  margin: 8px auto 0;
   background: #111729;
+  border: 1px solid rgba(160,135,255,.3);
+  border-radius: 16px;
+  padding: 14px 18px 12px;
+  box-shadow: 0 10px 35px rgba(0,0,0,.25);
+}
+
+.chat-composer textarea {
+  min-height: 52px;
+  max-height: 130px;
 }
 
 .disclaimer {
   text-align: center;
   color: #6f7a94;
   font-size: 10px;
-  margin-top: 12px;
+  margin: 8px 0 0;
   flex-shrink: 0;
 }
 
@@ -905,8 +962,12 @@ textarea::placeholder {
 ========================================= */
 
 .settings-page {
-  max-width: 760px;
+  max-width: 850px;
   margin: 20px auto;
+}
+
+.settings-page h1 {
+  font-size: clamp(28px,4vw,40px);
 }
 
 .settings-card {
@@ -936,15 +997,6 @@ textarea::placeholder {
    WALLET PAGE
 ========================================= */
 
-.wallet-page {
-  max-width: 850px;
-  margin: 20px auto;
-}
-
-.wallet-page h1 {
-  font-size: clamp(28px,4vw,40px);
-}
-
 .wallet-card {
   position: relative;
   overflow: hidden;
@@ -966,24 +1018,20 @@ textarea::placeholder {
   pointer-events: none;
 }
 
-.wallet-card small {
+.wallet-card h3 {
   color: #c0badc;
-  font-size: 10px;
-  font-weight: 800;
+  font-size: 11px;
   letter-spacing: 1.5px;
+  text-transform: uppercase;
 }
 
-.wallet-card h2 {
+.wallet-card h1 {
+  position: relative;
+  z-index: 1;
   margin-top: 13px;
   font-family: 'Space Grotesk',sans-serif;
-  font-size: clamp(30px,5vw,45px);
+  font-size: clamp(32px,5vw,48px);
   letter-spacing: -1px;
-}
-
-.wallet-card p {
-  color: #b4c2d6;
-  font-size: 12px;
-  margin-top: 8px;
 }
 
 .wallet-card button {
@@ -1003,14 +1051,12 @@ textarea::placeholder {
   filter: brightness(1.1);
 }
 
-.wallet-transactions {
-  margin-top: 32px;
-}
+/* =========================================
+   TRANSACTION HISTORY
+========================================= */
 
-.wallet-transactions h2 {
-  font-family: 'Space Grotesk',sans-serif;
-  font-size: 20px;
-  margin-bottom: 15px;
+#walletTransactions {
+  margin-top: 16px;
 }
 
 .transaction-list {
@@ -1057,17 +1103,20 @@ textarea::placeholder {
 }
 
 .transaction-amount {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
   flex-shrink: 0;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 800;
-}
-
-.transaction-amount.credit {
   color: var(--green);
 }
 
-.transaction-amount.debit {
-  color: var(--red);
+.transaction-amount small {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 500;
 }
 
 .transaction-empty {
@@ -1075,16 +1124,6 @@ textarea::placeholder {
   padding: 30px 15px;
   color: var(--muted);
   font-size: 12px;
-}
-
-.transaction-status {
-  display: inline-block;
-  width: fit-content;
-  padding: 4px 7px;
-  border-radius: 5px;
-  font-size: 9px;
-  background: rgba(85,220,165,.1);
-  color: var(--green);
 }
 
 /* =========================================
@@ -1095,22 +1134,36 @@ textarea::placeholder {
   display: none;
 }
 
+.mobile-overlay.active {
+  display: block;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.65);
+  z-index: 15;
+}
+
 /* =========================================
    TABLET RESPONSIVENESS
 ========================================= */
 
 @media (max-width: 1050px) {
+
   .sidebar {
     width: 240px;
   }
 
   .content-area {
-    padding: 40px 25px 60px;
+    padding: 35px 25px 45px;
+  }
+
+  .content-area:has(#chatView.active-view) {
+    padding: 12px 20px 10px;
   }
 
   .studio-grid {
     grid-template-columns: repeat(2,minmax(0,1fr));
   }
+
 }
 
 /* =========================================
@@ -1118,6 +1171,7 @@ textarea::placeholder {
 ========================================= */
 
 @media (max-width: 720px) {
+
   .sidebar {
     position: fixed;
     left: -280px;
@@ -1138,14 +1192,6 @@ textarea::placeholder {
     display: block;
   }
 
-  .mobile-overlay.show {
-    display: block;
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,.65);
-    z-index: 15;
-  }
-
   .menu-button {
     display: block;
   }
@@ -1158,6 +1204,10 @@ textarea::placeholder {
 
   .topbar-right {
     gap: 8px;
+  }
+
+  .breadcrumb {
+    font-size: 10px;
   }
 
   .online-status {
@@ -1190,6 +1240,10 @@ textarea::placeholder {
     padding: 30px 16px 35px;
   }
 
+  .content-area:has(#chatView.active-view) {
+    padding: 8px 10px 8px;
+  }
+
   .welcome-section {
     padding-top: 15px;
   }
@@ -1219,22 +1273,43 @@ textarea::placeholder {
     font-size: 19px;
   }
 
-  .message {
-    max-width: 95%;
-  }
+  /* Mobile chat improvements */
 
   .chat-heading {
-    padding: 12px 0 15px;
+    padding: 5px 0 10px;
   }
 
-  .chat-composer {
-    padding: 12px;
-    margin-top: 8px;
+  .chat-heading h1 {
+    font-size: 23px;
+  }
+
+  .chat-heading p {
+    font-size: 11px;
   }
 
   .chat-messages {
-    padding-left: 3px;
-    padding-right: 3px;
+    padding: 8px 3px 18px;
+  }
+
+  .message {
+    max-width: 96%;
+    padding: 13px 14px;
+    font-size: 13px;
+    line-height: 1.75;
+  }
+
+  .chat-composer {
+    padding: 11px;
+    margin-top: 6px;
+  }
+
+  .chat-composer textarea {
+    min-height: 48px;
+  }
+
+  .disclaimer {
+    font-size: 9px;
+    margin-top: 6px;
   }
 
   .wallet-card {
@@ -1258,6 +1333,7 @@ textarea::placeholder {
   .transaction-amount {
     font-size: 11px;
   }
+
 }
 
 /* =========================================
@@ -1265,8 +1341,1413 @@ textarea::placeholder {
 ========================================= */
 
 @media (min-width: 721px) and (max-width: 900px) {
+
   .studio-grid {
     grid-template-columns: repeat(2,minmax(0,1fr));
   }
+
 }
-```
+
+/* =========================================
+   SHORT SCREEN ADJUSTMENTS
+========================================= */
+
+@media (max-height: 650px) {
+
+  .chat-heading {
+    padding: 3px 0 7px;
+  }
+
+  .chat-heading h1 {
+    font-size: 22px;
+  }
+
+  .chat-heading p {
+    margin-top: 3px;
+  }
+
+  .chat-composer {
+    padding: 9px 14px;
+  }
+
+  .chat-composer textarea {
+    min-height: 42px;
+  }
+
+}@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg: #080b16;
+  --panel: #101525;
+  --panel2: #151c30;
+  --border: rgba(255,255,255,.085);
+  --text: #f4f5ff;
+  --muted: #929bb3;
+  --purple: #9875ff;
+  --cyan: #59d8ed;
+  --green: #55dca5;
+  --red: #ff7777;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+}
+
+button,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   APPLICATION LAYOUT
+========================================= */
+
+.app-shell {
+  display: flex;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* =========================================
+   SIDEBAR
+========================================= */
+
+.sidebar {
+  width: 265px;
+  flex-shrink: 0;
+  background: #0c1020;
+  border-right: 1px solid var(--border);
+  padding: 24px 15px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  position: relative;
+  z-index: 20;
+  scrollbar-width: thin;
+  scrollbar-color: #343b58 transparent;
+}
+
+.sidebar::-webkit-scrollbar,
+.content-area::-webkit-scrollbar,
+.chat-messages::-webkit-scrollbar,
+.transaction-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sidebar::-webkit-scrollbar-thumb,
+.content-area::-webkit-scrollbar-thumb,
+.chat-messages::-webkit-scrollbar-thumb,
+.transaction-list::-webkit-scrollbar-thumb {
+  background: #343b58;
+  border-radius: 10px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0 7px 27px;
+  flex-shrink: 0;
+}
+
+.brand-icon {
+  width: 39px;
+  height: 39px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  font-weight: 800;
+  background: linear-gradient(135deg,#a27aff,#52d7eb);
+  color: #080b16;
+}
+
+.brand h2 {
+  font-family: 'Space Grotesk',sans-serif;
+  font-size: 19px;
+  letter-spacing: .5px;
+}
+
+.brand h2 span {
+  color: var(--cyan);
+}
+
+.brand small {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.close-sidebar {
+  display: none;
+  margin-left: auto;
+  background: none;
+  border: 0;
+  color: white;
+  font-size: 25px;
+}
+
+.new-chat {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid rgba(160,128,255,.4);
+  background: linear-gradient(110deg,rgba(139,105,255,.2),rgba(65,193,222,.08));
+  color: white;
+  border-radius: 11px;
+  text-align: left;
+  font-weight: 700;
+  margin-bottom: 24px;
+  flex-shrink: 0;
+}
+
+.new-chat:hover,
+.nav-item:hover {
+  background-color: rgba(255,255,255,.08);
+}
+
+.side-label {
+  color: #69748f;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  padding: 0 10px;
+  margin: 13px 0 9px;
+}
+
+.nav-item {
+  border: 0;
+  background: transparent;
+  color: #aeb7ce;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  text-align: left;
+  padding: 10px;
+  margin: 2px 0;
+  border-radius: 9px;
+  font-size: 13px;
+  transition: .2s;
+}
+
+.nav-item.active {
+  background: linear-gradient(100deg,rgba(143,108,255,.22),rgba(72,196,219,.08));
+  color: white;
+  border: 1px solid rgba(151,119,255,.16);
+}
+
+.sidebar-bottom {
+  margin-top: auto;
+  padding-top: 22px;
+  flex-shrink: 0;
+}
+
+.plan-card {
+  background: linear-gradient(145deg,#201c42,#111c32);
+  border: 1px solid rgba(156,126,255,.2);
+  border-radius: 13px;
+  padding: 15px;
+  margin-bottom: 16px;
+}
+
+.plan-top {
+  display: flex;
+  justify-content: space-between;
+  color: #a6acc3;
+  font-size: 10px;
+  letter-spacing: 1px;
+  font-weight: 800;
+}
+
+.plan-badge {
+  color: #a8f1e4;
+  background: rgba(89,216,189,.12);
+  padding: 4px 7px;
+  border-radius: 5px;
+}
+
+.plan-card h3 {
+  font-size: 14px;
+  margin: 12px 0 6px;
+}
+
+.plan-card p {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.plan-card button {
+  background: #9b7aff;
+  border: 0;
+  color: white;
+  width: 100%;
+  padding: 9px;
+  border-radius: 7px;
+  margin-top: 12px;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.bottom-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: #9ba5bd;
+  font-size: 12px;
+  padding: 10px;
+  width: 100%;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.bottom-link:hover {
+  color: white;
+}
+
+/* =========================================
+   MAIN WORKSPACE
+========================================= */
+
+.main-area {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* =========================================
+   TOP BAR
+========================================= */
+
+.topbar {
+  height: 67px;
+  min-height: 67px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 35px;
+  background: rgba(8,11,22,.94);
+  position: relative;
+  z-index: 5;
+  backdrop-filter: blur(15px);
+  flex-shrink: 0;
+}
+
+.breadcrumb {
+  font-size: 12px;
+  color: #a0a9c0;
+}
+
+.breadcrumb span {
+  padding: 0 9px;
+  color: #59647d;
+}
+
+.breadcrumb strong {
+  color: white;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.online-status {
+  color: #aeb7ca;
+  font-size: 11px;
+}
+
+.online-status i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #55dca5;
+  margin-right: 6px;
+}
+
+.profile-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg,#9d79ff,#4ccfe2);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  color: #101322;
+  flex-shrink: 0;
+}
+
+.menu-button {
+  display: none;
+  background: none;
+  border: 0;
+  color: white;
+  font-size: 22px;
+}
+
+/* =========================================
+   WALLET BUTTON
+========================================= */
+
+.wallet-display {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 13px;
+  border: 1px solid rgba(151,117,255,.35);
+  border-radius: 11px;
+  background: linear-gradient(120deg,rgba(151,117,255,.16),rgba(89,216,237,.08));
+  color: white;
+  transition: .2s;
+}
+
+.wallet-display:hover {
+  border-color: var(--purple);
+  background: rgba(151,117,255,.2);
+  transform: translateY(-1px);
+}
+
+.wallet-icon {
+  font-size: 22px;
+  color: var(--cyan);
+}
+
+.wallet-details {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.wallet-details small {
+  color: var(--muted);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.wallet-details strong {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+/* =========================================
+   MAIN CONTENT SCROLLING
+========================================= */
+
+.content-area {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 45px 45px 55px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #343b58 transparent;
+}
+
+.view {
+  display: none;
+}
+
+.active-view {
+  display: block;
+}
+
+/*
+   When AI chat is active, the content area
+   becomes a fixed-height workspace.
+   Only the conversation itself scrolls.
+*/
+
+.content-area:has(#chatView.active-view) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 15px 30px 12px;
+}
+
+/* =========================================
+   HOME PAGE
+========================================= */
+
+.welcome-section {
+  text-align: center;
+  padding: 20px 0 27px;
+}
+
+.welcome-tag {
+  color: #a990ff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin-bottom: 16px;
+}
+
+.welcome-tag span {
+  color: var(--cyan);
+}
+
+.welcome-section h1,
+.studio-page h1,
+.chat-heading h1,
+.settings-page h1 {
+  font-family: 'Space Grotesk',sans-serif;
+  font-size: clamp(30px,4.5vw,49px);
+  line-height: 1.15;
+  letter-spacing: -1.7px;
+}
+
+.welcome-section h1 span {
+  background: linear-gradient(90deg,#aa8bff,#5bd8ec);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.welcome-section p,
+.chat-heading p,
+.settings-page > p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.8;
+  margin-top: 14px;
+}
+
+/* =========================================
+   COMPOSERS
+========================================= */
+
+.home-composer,
+.chat-composer {
+  max-width: 900px;
+  width: 100%;
+  margin: 0 auto;
+  border: 1px solid rgba(160,135,255,.3);
+  background: #111729;
+  border-radius: 16px;
+  padding: 17px 18px 12px;
+  box-shadow: 0 15px 55px rgba(0,0,0,.2);
+}
+
+.home-composer textarea,
+.chat-composer textarea {
+  display: block;
+  width: 100%;
+  min-height: 65px;
+  max-height: 180px;
+  resize: vertical;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: white;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+textarea::placeholder {
+  color: #77829e;
+}
+
+.composer-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.composer-tools,
+.composer-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.attach-button {
+  color: #aab5cb;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.attach-button:hover {
+  color: white;
+}
+
+.file-name {
+  font-size: 10px;
+  color: var(--cyan);
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.icon-button {
+  border: 1px solid var(--border);
+  color: #c1c9dd;
+  background: #1a2237;
+  border-radius: 9px;
+  width: 36px;
+  height: 36px;
+}
+
+.icon-button:hover {
+  border-color: var(--purple);
+}
+
+.send-button {
+  border: 0;
+  border-radius: 9px;
+  padding: 10px 17px;
+  background: linear-gradient(100deg,#9775ff,#5acfe5);
+  color: #080b16;
+  font-weight: 800;
+  font-size: 12px;
+}
+
+.send-button:hover {
+  filter: brightness(1.12);
+}
+
+/* =========================================
+   SUGGESTIONS
+========================================= */
+
+.suggestion-row {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 19px 0 56px;
+}
+
+.suggestion {
+  color: #aeb8ce;
+  border: 1px solid var(--border);
+  background: #101626;
+  padding: 9px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+}
+
+.suggestion:hover {
+  border-color: var(--purple);
+  color: white;
+}
+
+/* =========================================
+   AI STUDIOS
+========================================= */
+
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.section-heading h2 {
+  font-family: 'Space Grotesk',sans-serif;
+  font-size: 21px;
+}
+
+.section-heading p {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 6px;
+}
+
+.studio-grid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 14px;
+}
+
+.studio-card {
+  text-align: left;
+  color: white;
+  border: 1px solid var(--border);
+  background: linear-gradient(145deg,#121a2c,#0f1423);
+  border-radius: 14px;
+  padding: 20px 18px;
+  min-height: 185px;
+  transition: transform .2s,border-color .2s,background .2s;
+}
+
+.studio-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(159,128,255,.55);
+  background: #171e34;
+}
+
+.studio-icon {
+  width: 39px;
+  height: 39px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  font-size: 21px;
+  margin-bottom: 16px;
+}
+
+.purple {
+  background: rgba(157,121,255,.16);
+  color: #b79aff;
+}
+
+.orange {
+  background: rgba(255,169,98,.14);
+  color: #ffb67b;
+}
+
+.green {
+  background: rgba(82,220,163,.13);
+  color: #70e4b5;
+}
+
+.pink {
+  background: rgba(255,117,181,.13);
+  color: #ff91c2;
+}
+
+.blue {
+  background: rgba(86,164,255,.14);
+  color: #8abaff;
+}
+
+.cyan {
+  background: rgba(77,214,229,.13);
+  color: #6fe4f0;
+}
+
+.yellow {
+  background: rgba(245,206,92,.13);
+  color: #f3d77d;
+}
+
+.studio-card h3 {
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.studio-card p {
+  color: #929db5;
+  font-size: 11px;
+  line-height: 1.65;
+  min-height: 37px;
+}
+
+.studio-card > span {
+  color: #ad94ff;
+  font-size: 10px;
+  display: inline-block;
+  margin-top: 13px;
+  font-weight: 700;
+}
+
+/* =========================================
+   PLATFORM NOTE
+========================================= */
+
+.platform-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  margin-top: 25px;
+  border: 1px solid var(--border);
+  padding: 17px;
+  border-radius: 12px;
+  background: rgba(255,255,255,.018);
+}
+
+.platform-note > span {
+  color: var(--cyan);
+  font-size: 20px;
+}
+
+.platform-note strong {
+  font-size: 12px;
+}
+
+.platform-note p {
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 5px;
+}
+
+/* =========================================
+   STUDIO PAGE
+========================================= */
+
+.studio-page {
+  max-width: 800px;
+  margin: 25px auto;
+  text-align: center;
+}
+
+.back-button {
+  display: block;
+  border: 0;
+  background: none;
+  color: #aeb8ce;
+  font-size: 12px;
+  margin-bottom: 55px;
+}
+
+.back-button:hover {
+  color: white;
+}
+
+.studio-page-icon {
+  width: 66px;
+  height: 66px;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 25px;
+  font-size: 31px;
+  background: linear-gradient(135deg,rgba(157,121,255,.3),rgba(78,207,229,.2));
+}
+
+.studio-page > p {
+  color: var(--muted);
+  line-height: 1.8;
+  font-size: 14px;
+  max-width: 600px;
+  margin: 15px auto 32px;
+}
+
+.development-card {
+  max-width: 570px;
+  margin: auto;
+  background: #111829;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 34px 25px;
+}
+
+.development-symbol {
+  color: var(--cyan);
+  font-size: 30px;
+  margin-bottom: 14px;
+}
+
+.development-card h2 {
+  font-size: 19px;
+}
+
+.development-card p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+  margin: 12px 0 20px;
+}
+
+.development-status {
+  color: #f0cc7b;
+  background: rgba(240,204,123,.1);
+  padding: 7px 11px;
+  border-radius: 20px;
+  font-size: 9px;
+  letter-spacing: 1px;
+  font-weight: 800;
+}
+
+/* =========================================
+   GENERAL AI CHAT
+========================================= */
+
+#chatView.active-view {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.chat-heading {
+  text-align: center;
+  padding: 8px 0 13px;
+  flex-shrink: 0;
+}
+
+.chat-heading .welcome-tag {
+  margin-bottom: 8px;
+}
+
+.chat-heading h1 {
+  font-size: clamp(23px,3vw,32px);
+  letter-spacing: -1px;
+}
+
+.chat-heading p {
+  font-size: 12px;
+  margin-top: 6px;
+}
+
+/*
+   Larger conversation reading area.
+   It uses all available vertical space.
+*/
+
+.chat-messages {
+  flex: 1 1 0;
+  min-height: 0;
+  max-width: 1000px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 12px 22px 25px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #343b58 transparent;
+  scroll-behavior: smooth;
+}
+
+.message {
+  padding: 16px 20px;
+  border-radius: 14px;
+  margin: 15px 0;
+  max-width: 88%;
+  font-size: 14px;
+  line-height: 1.85;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.message p {
+  margin: 0;
+}
+
+.user-message {
+  margin-left: auto;
+  background: #252344;
+  border: 1px solid rgba(160,135,255,.2);
+  color: #f4f2ff;
+}
+
+.assistant-message,
+.ai-message {
+  margin-right: auto;
+  background: #121a2b;
+  border: 1px solid var(--border);
+  color: #e0e5f2;
+}
+
+/*
+   Composer remains at the bottom.
+   It does not scroll away with messages.
+*/
+
+.chat-composer {
+  position: relative;
+  flex: 0 0 auto;
+  max-width: 1000px;
+  width: 100%;
+  margin: 8px auto 0;
+  background: #111729;
+  border: 1px solid rgba(160,135,255,.3);
+  border-radius: 16px;
+  padding: 14px 18px 12px;
+  box-shadow: 0 10px 35px rgba(0,0,0,.25);
+}
+
+.chat-composer textarea {
+  min-height: 52px;
+  max-height: 130px;
+}
+
+.disclaimer {
+  text-align: center;
+  color: #6f7a94;
+  font-size: 10px;
+  margin: 8px 0 0;
+  flex-shrink: 0;
+}
+
+/* =========================================
+   VOICE RECORDING
+========================================= */
+
+.icon-button.listening {
+  background: rgba(255,90,110,.18);
+  border-color: #ff667e;
+  color: #ff667e;
+  animation: voicePulse 1.2s infinite;
+}
+
+@keyframes voicePulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255,102,126,.4);
+  }
+
+  70% {
+    box-shadow: 0 0 0 9px rgba(255,102,126,0);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 rgba(255,102,126,0);
+  }
+}
+
+/* =========================================
+   SETTINGS PAGE
+========================================= */
+
+.settings-page {
+  max-width: 850px;
+  margin: 20px auto;
+}
+
+.settings-page h1 {
+  font-size: clamp(28px,4vw,40px);
+}
+
+.settings-card {
+  background: #111829;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 21px;
+  margin-top: 17px;
+}
+
+.settings-card h3 {
+  font-size: 15px;
+  margin-bottom: 9px;
+}
+
+.settings-card p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.settings-card button {
+  margin-top: 15px;
+}
+
+/* =========================================
+   WALLET PAGE
+========================================= */
+
+.wallet-card {
+  position: relative;
+  overflow: hidden;
+  margin-top: 28px;
+  padding: 30px;
+  border-radius: 18px;
+  border: 1px solid rgba(164,137,255,.3);
+  background: linear-gradient(130deg,#25204b,#14263d 75%,#102d39);
+  box-shadow: 0 18px 45px rgba(0,0,0,.2);
+}
+
+.wallet-card::after {
+  content: "◈";
+  position: absolute;
+  right: 25px;
+  top: 5px;
+  font-size: 125px;
+  color: rgba(255,255,255,.045);
+  pointer-events: none;
+}
+
+.wallet-card h3 {
+  color: #c0badc;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.wallet-card h1 {
+  position: relative;
+  z-index: 1;
+  margin-top: 13px;
+  font-family: 'Space Grotesk',sans-serif;
+  font-size: clamp(32px,5vw,48px);
+  letter-spacing: -1px;
+}
+
+.wallet-card button {
+  position: relative;
+  z-index: 1;
+  margin-top: 22px;
+  padding: 11px 18px;
+  border: 0;
+  border-radius: 9px;
+  background: linear-gradient(100deg,#a58aff,#63d7e8);
+  color: #080b16;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.wallet-card button:hover {
+  filter: brightness(1.1);
+}
+
+/* =========================================
+   TRANSACTION HISTORY
+========================================= */
+
+#walletTransactions {
+  margin-top: 16px;
+}
+
+.transaction-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 480px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: #101626;
+  scrollbar-width: thin;
+  scrollbar-color: #343b58 transparent;
+}
+
+.transaction-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.transaction-row:last-child {
+  border-bottom: 0;
+}
+
+.transaction-description {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.transaction-description strong {
+  color: #e9ebf6;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.transaction-description small {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.transaction-amount {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--green);
+}
+
+.transaction-amount small {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.transaction-empty {
+  text-align: center;
+  padding: 30px 15px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* =========================================
+   MOBILE OVERLAY
+========================================= */
+
+.mobile-overlay {
+  display: none;
+}
+
+.mobile-overlay.active {
+  display: block;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.65);
+  z-index: 15;
+}
+
+/* =========================================
+   TABLET RESPONSIVENESS
+========================================= */
+
+@media (max-width: 1050px) {
+
+  .sidebar {
+    width: 240px;
+  }
+
+  .content-area {
+    padding: 35px 25px 45px;
+  }
+
+  .content-area:has(#chatView.active-view) {
+    padding: 12px 20px 10px;
+  }
+
+  .studio-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+
+}
+
+/* =========================================
+   MOBILE RESPONSIVENESS
+========================================= */
+
+@media (max-width: 720px) {
+
+  .sidebar {
+    position: fixed;
+    left: -280px;
+    top: 0;
+    bottom: 0;
+    width: 265px;
+    height: 100dvh;
+    transition: left .25s;
+    overflow-y: auto;
+    z-index: 20;
+  }
+
+  .sidebar.open {
+    left: 0;
+  }
+
+  .close-sidebar {
+    display: block;
+  }
+
+  .menu-button {
+    display: block;
+  }
+
+  .topbar {
+    padding: 0 12px;
+    height: 60px;
+    min-height: 60px;
+  }
+
+  .topbar-right {
+    gap: 8px;
+  }
+
+  .breadcrumb {
+    font-size: 10px;
+  }
+
+  .online-status {
+    display: none;
+  }
+
+  .wallet-display {
+    padding: 6px 9px;
+    gap: 6px;
+  }
+
+  .wallet-icon {
+    font-size: 18px;
+  }
+
+  .wallet-details small {
+    font-size: 7px;
+  }
+
+  .wallet-details strong {
+    font-size: 11px;
+  }
+
+  .profile-avatar {
+    width: 31px;
+    height: 31px;
+  }
+
+  .content-area {
+    padding: 30px 16px 35px;
+  }
+
+  .content-area:has(#chatView.active-view) {
+    padding: 8px 10px 8px;
+  }
+
+  .welcome-section {
+    padding-top: 15px;
+  }
+
+  .welcome-section h1 {
+    font-size: 34px;
+  }
+
+  .welcome-section p {
+    font-size: 12px;
+  }
+
+  .studio-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .studio-card {
+    min-height: auto;
+  }
+
+  .suggestion-row {
+    margin-bottom: 38px;
+  }
+
+  .section-heading h2 {
+    font-size: 19px;
+  }
+
+  /* Mobile chat improvements */
+
+  .chat-heading {
+    padding: 5px 0 10px;
+  }
+
+  .chat-heading h1 {
+    font-size: 23px;
+  }
+
+  .chat-heading p {
+    font-size: 11px;
+  }
+
+  .chat-messages {
+    padding: 8px 3px 18px;
+  }
+
+  .message {
+    max-width: 96%;
+    padding: 13px 14px;
+    font-size: 13px;
+    line-height: 1.75;
+  }
+
+  .chat-composer {
+    padding: 11px;
+    margin-top: 6px;
+  }
+
+  .chat-composer textarea {
+    min-height: 48px;
+  }
+
+  .disclaimer {
+    font-size: 9px;
+    margin-top: 6px;
+  }
+
+  .wallet-card {
+    padding: 23px 19px;
+  }
+
+  .wallet-card::after {
+    font-size: 90px;
+    right: 10px;
+  }
+
+  .transaction-row {
+    padding: 13px 12px;
+    gap: 8px;
+  }
+
+  .transaction-description strong {
+    font-size: 11px;
+  }
+
+  .transaction-amount {
+    font-size: 11px;
+  }
+
+}
+
+/* =========================================
+   SMALL TABLETS
+========================================= */
+
+@media (min-width: 721px) and (max-width: 900px) {
+
+  .studio-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+
+}
+
+/* =========================================
+   SHORT SCREEN ADJUSTMENTS
+========================================= */
+
+@media (max-height: 650px) {
+
+  .chat-heading {
+    padding: 3px 0 7px;
+  }
+
+  .chat-heading h1 {
+    font-size: 22px;
+  }
+
+  .chat-heading p {
+    margin-top: 3px;
+  }
+
+  .chat-composer {
+    padding: 9px 14px;
+  }
+
+  .chat-composer textarea {
+    min-height: 42px;
+  }
+
+}
