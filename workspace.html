@@ -1,481 +1,8 @@
-?variant="standard" title="CREOVA AI — Corrected Workspace HTML" id="83519"}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080b16">
-  <title>CREOVA AI — Your AI Workspace</title>
-  <link rel="stylesheet" href="workspace.css">
-</head>
-
-<body>
-
-<div class="app-shell">
-
-  <!-- SIDEBAR -->
-  <aside class="sidebar" id="sidebar">
-
-    <div class="brand">
-      <div class="brand-icon">C</div>
-      <div>
-        <h2>CREOVA<span> AI</span></h2>
-        <small>Create Without Limits.</small>
-      </div>
-      <button class="close-sidebar" id="closeSidebar">×</button>
-    </div>
-
-    <button class="new-chat" id="newChat">＋ <span>New Chat</span></button>
-
-    <div class="side-label">WORKSPACE</div>
-
-    <button class="nav-item active" data-view="home">⌂ <span>AI Home</span></button>
-    <button class="nav-item" data-view="assistant">✦ <span>AI Assistant</span></button>
-
-    <div class="side-label">SPECIALIST STUDIOS</div>
-
-    <button class="nav-item" data-view="website">▣ <span>Website Creator</span></button>
-    <button class="nav-item" data-view="content">✎ <span>Content Creator</span></button>
-    <button class="nav-item" data-view="business">◈ <span>Business Assistant</span></button>
-    <button class="nav-item" data-view="design">✧ <span>Image & Design Studio</span></button>
-    <button class="nav-item" data-view="writing">▤ <span>Writing Studio</span></button>
-    <button class="nav-item" data-view="coding">⌘ <span>Coding Assistant</span></button>
-    <button class="nav-item" data-view="documents">▧ <span>Documents & Files</span></button>
-    <button class="nav-item" data-view="presentation">▥ <span>Presentation Maker</span></button>
-    <button class="nav-item" data-view="study">◉ <span>Study Assistant</span></button>
-
-    <div class="sidebar-bottom">
-
-      <div class="plan-card">
-        <div class="plan-top">
-          <span>YOUR PLAN</span>
-          <span class="plan-badge">FREE</span>
-        </div>
-
-        <h3>Explore CREOVA AI</h3>
-        <p>Unlock more possibilities with an upgraded plan.</p>
-        <button id="upgradeButton">Explore Plans →</button>
-      </div>
-
-      <button class="bottom-link" id="settingsButton">
-        ⚙ <span>Account Settings</span>
-      </button>
-
-      <a class="bottom-link" href="index.html">
-        ↗ <span>Back to Website</span>
-      </a>
-
-    </div>
-  </aside>
-
-  <!-- MAIN WORKSPACE -->
-  <main class="main-area">
-
-    <!-- TOP HEADER -->
-    <header class="topbar">
-
-      <button class="menu-button" id="menuButton">☰</button>
-
-      <div class="breadcrumb">
-        CREOVA AI <span>/</span>
-        <strong id="breadcrumbTitle">AI Home</strong>
-      </div>
-
-      <div class="topbar-right">
-
-        <!-- WALLET DISPLAY -->
-        <button
-          class="wallet-display"
-          id="walletButton"
-          type="button"
-          title="View your wallet"
-        >
-          <span class="wallet-icon">◈</span>
-          <span class="wallet-details">
-            <small>MY CREDITS</small>
-            <strong id="walletBalance">Loading...</strong>
-          </span>
-        </button>
-
-        <span class="online-status"><i></i> Workspace</span>
-
-        <div class="profile-avatar" id="profileAvatar">U</div>
-
-      </div>
-    </header>
-
-    <!-- INDEPENDENT CONTENT AREA -->
-    <section class="content-area">
-
-      <!-- HOME VIEW -->
-      <div id="homeView" class="view active-view">
-
-        <div class="welcome-section">
-
-          <div class="welcome-tag">
-            <span>✦</span> YOUR INTELLIGENT CREATIVE SPACE
-          </div>
-
-          <h1>What will you <span>create today?</span></h1>
-
-          <p>
-            Think bigger. Work smarter. Create without limits.<br>
-            Your ideas deserve powerful tools.
-          </p>
-
-        </div>
-
-        <div class="home-composer">
-
-          <textarea
-            id="homePrompt"
-            placeholder="Ask CREOVA AI anything. What would you like to create?"
-          ></textarea>
-
-          <div class="composer-bottom">
-
-            <div class="composer-tools">
-
-              <label class="attach-button" for="homeFile">
-                ＋ <span>Attach</span>
-              </label>
-
-              <input type="file" id="homeFile" hidden>
-
-              <span id="homeFileName" class="file-name"></span>
-
-            </div>
-
-            <div class="composer-actions">
-
-              <button
-                class="icon-button voice-button"
-                id="homeVoice"
-                title="Voice input"
-                type="button"
-              >🎙</button>
-
-              <button class="send-button" id="homeSend">
-                Send ↑
-              </button>
-
-            </div>
-
-          </div>
-        </div>
-
-        <div class="suggestion-row">
-
-          <button class="suggestion" data-prompt="Help me build a professional website">
-            🌐 Build a website
-          </button>
-
-          <button class="suggestion" data-prompt="Help me create a business plan">
-            💼 Create a business plan
-          </button>
-
-          <button class="suggestion" data-prompt="Help me write an engaging social media post">
-            ✍ Create content
-          </button>
-
-          <button class="suggestion" data-prompt="Help me understand a difficult topic">
-            🎓 Learn something
-          </button>
-
-        </div>
-
-        <div class="section-heading">
-          <div>
-            <h2>Explore your AI studios</h2>
-            <p>Dedicated workspaces for different kinds of work.</p>
-          </div>
-        </div>
-
-        <div class="studio-grid">
-
-          <button class="studio-card" data-view="website">
-            <div class="studio-icon purple">▣</div>
-            <h3>Website Creator</h3>
-            <p>Plan, design and build professional websites and web experiences.</p>
-            <span>Explore studio ↗</span>
-          </button>
-
-          <button class="studio-card" data-view="content">
-            <div class="studio-icon orange">✎</div>
-            <h3>Content Creator</h3>
-            <p>Create captions, scripts, campaigns and social media content.</p>
-            <span>Explore studio ↗</span>
-          </button>
-
-          <button class="studio-card" data-view="business">
-            <div class="studio-icon green">◈</div>
-            <h3>Business Assistant</h3>
-            <p>Develop ideas, business plans, strategies and growth plans.</p>
-            <span>Explore studio ↗</span>
-          </button>
-
-          <button class="studio-card" data-view="design">
-            <div class="studio-icon pink">✧</div>
-            <h3>Image & Design Studio</h3>
-            <p>Explore visual concepts, branding, logos and creative designs.</p>
-            <span>Explore studio ↗</span>
-          </button>
-
-          <button class="studio-card" data-view="writing">
-            <div class="studio-icon blue">▤</div>
-            <h3>Writing Studio</h3>
-            <p>Write, edit and improve professional documents and stories.</p>
-            <span>Explore studio ↗</span>
-          </button>
-
-          <button class="studio-card" data-view="coding">
-            <div class="studio-icon cyan">⌘</div>
-            <h3>Coding Assistant</h3>
-            <p>Learn programming, develop applications and solve code problems.</p>
-            <span>Explore studio ↗</span>
-          </button>
-
-          <button class="studio-card" data-view="documents">
-            <div class="studio-icon yellow">▧</div>
-            <h3>Documents & Files</h3>
-            <p>Organise, create and analyse your documents and files.</p>
-            <span>Explore studio ↗</span>
-          </button>
-
-          <button class="studio-card" data-view="presentation">
-            <div class="studio-icon purple">▥</div>
-            <h3>Presentation Maker</h3>
-            <p>Plan and create clear, professional presentations.</p>
-            <span>Explore studio ↗</span>
-          </button>
-
-          <button class="studio-card" data-view="study">
-            <div class="studio-icon green">◉</div>
-            <h3>Study Assistant</h3>
-            <p>Understand topics, practise questions and improve your learning.</p>
-            <span>Explore studio ↗</span>
-          </button>
-
-        </div>
-
-        <div class="platform-note">
-          <span>✦</span>
-          <div>
-            <strong>One platform. Many possibilities.</strong>
-            <p>CREOVA AI brings your creative and productivity tools together in one workspace.</p>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- SPECIALIST STUDIO VIEW -->
-      <div id="studioView" class="view">
-
-        <div class="studio-page">
-
-          <button class="back-button" id="backHome">
-            ← Back to AI Home
-          </button>
-
-          <div class="studio-page-icon" id="studioPageIcon">✦</div>
-
-          <div class="welcome-tag">
-            CREOVA AI SPECIALIST WORKSPACE
-          </div>
-
-          <h1 id="studioPageTitle">Your Studio</h1>
-
-          <p id="studioPageDescription"></p>
-
-          <div class="development-card">
-
-            <div class="development-symbol">✦</div>
-
-            <h2>Your dedicated workspace</h2>
-
-            <p>
-              This studio is part of the CREOVA AI platform.
-              Its specialist tools and AI capabilities are being
-              connected and developed.
-            </p>
-
-            <span class="development-status">
-              STUDIO SETUP IN PROGRESS
-            </span>
-
-          </div>
-
-        </div>
-      </div>
-
-      <!-- GENERAL AI CHAT -->
-      <div id="chatView" class="view">
-
-        <div class="chat-heading">
-
-          <div class="welcome-tag">
-            CREOVA AI ASSISTANT
-          </div>
-
-          <h1>Let's work on your idea.</h1>
-
-          <p>
-            Ask a question, explore an idea or get help with a task.
-          </p>
-
-        </div>
-
-        <div id="chatMessages" class="chat-messages"></div>
-
-        <div class="chat-composer">
-
-          <textarea
-            id="chatPrompt"
-            placeholder="Message CREOVA AI..."
-            rows="2"
-          ></textarea>
-
-          <div class="composer-bottom">
-
-            <div class="composer-tools">
-
-              <label class="attach-button" for="chatFile">
-                ＋ Attach file
-              </label>
-
-              <input type="file" id="chatFile" hidden>
-
-              <span id="chatFileName" class="file-name"></span>
-
-            </div>
-
-            <div class="composer-actions">
-
-              <button
-                class="icon-button voice-button"
-                id="chatVoice"
-                title="Voice input"
-                type="button"
-              >🎙</button>
-
-              <button class="send-button" id="chatSend">
-                Send ↑
-              </button>
-
-            </div>
-
-          </div>
-
-        </div>
-
-        <p class="disclaimer">
-          CREOVA AI can make mistakes. Verify important information.
-        </p>
-
-      </div>
-
-      <!-- WALLET VIEW -->
-      <div id="walletView" class="view">
-
-        <div class="settings-page">
-
-          <div class="welcome-tag">YOUR CREDITS</div>
-
-          <h1>My Wallet</h1>
-
-          <p>
-            Manage your CREOVA AI credits and view your transaction history.
-          </p>
-
-          <div class="settings-card">
-
-            <h3>Available balance</h3>
-
-            <h1 id="walletPageBalance">Loading...</h1>
-
-            <p>
-              Your credits are used for eligible premium AI tools.
-              General AI chat does not deduct wallet credits.
-            </p>
-
-          </div>
-
-          <div class="settings-card">
-
-            <h3>Transaction History</h3>
-
-            <p>
-              View your credit purchases, usage deductions and transaction records.
-            </p>
-
-            <div id="walletTransactions">
-              <p>Your transaction history will appear here.</p>
-            </div>
-
-            <button class="send-button" id="refreshWallet">
-              Refresh Wallet
-            </button>
-
-          </div>
-
-        </div>
-
-      </div>
-
-      <!-- ACCOUNT SETTINGS -->
-      <div id="settingsView" class="view">
-
-        <div class="settings-page">
-
-          <div class="welcome-tag">YOUR ACCOUNT</div>
-
-          <h1>Account Settings</h1>
-
-          <p>
-            Manage your CREOVA AI account and workspace.
-          </p>
-
-          <div class="settings-card">
-            <h3>Account information</h3>
-            <p>Your account profile and security settings will appear here.</p>
-          </div>
-
-          <div class="settings-card">
-            <h3>Subscription</h3>
-            <p>Current plan: <strong>Free</strong></p>
-            <button class="send-button" id="settingsUpgrade">
-              Explore Plans
-            </button>
-          </div>
-
-          <div class="settings-card">
-            <h3>Security</h3>
-            <p>Account security and sign-out controls will be connected here.</p>
-          </div>
-
-        </div>
-
-      </div>
-
-    </section>
-
-  </main>
-
-</div>
-
-<!-- MOBILE SIDEBAR OVERLAY -->
-<div class="mobile-overlay" id="mobileOverlay"></div>
-
-<!-- LOAD LIBRARIES AND APPLICATION FILES -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js"></script>
-<script src="workspace.js"></script>
-
-<!-- AUTHENTICATION AND INACTIVITY PROTECTION -->
-<script>
 document.addEventListener("DOMContentLoaded", async function () {
 
-  document.body.style.visibility = "hidden";
+  // ==========================================
+  // CREOVA AI WORKSPACE INITIALIZATION
+  // ==========================================
 
   const config = window.CREOVA_CONFIG;
 
@@ -485,7 +12,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     !config.SUPABASE_PUBLISHABLE_KEY ||
     !window.supabase
   ) {
-    window.location.replace("login.html");
+    console.error("CREOVA AI configuration is missing.");
     return;
   }
 
@@ -494,128 +21,981 @@ document.addEventListener("DOMContentLoaded", async function () {
     config.SUPABASE_PUBLISHABLE_KEY.trim()
   );
 
-  const LOGIN_PAGE = "login.html";
-  const TIMEOUT_DURATION = 30 * 60 * 1000;
-  const ACTIVITY_KEY = "creova_last_activity";
+  // ==========================================
+  // DOM ELEMENTS
+  // ==========================================
 
-  try {
+  const elements = {
+    homeView: document.getElementById("homeView"),
+    chatView: document.getElementById("chatView"),
+    studioView: document.getElementById("studioView"),
+    settingsView: document.getElementById("settingsView"),
+    walletView: document.getElementById("walletView"),
 
-    const { data, error } = await supabaseClient.auth.getSession();
+    chatMessages: document.getElementById("chatMessages"),
 
-    if (error || !data.session) {
-      window.location.replace(LOGIN_PAGE);
-      return;
-    }
+    homePrompt: document.getElementById("homePrompt"),
+    chatPrompt: document.getElementById("chatPrompt"),
 
-    let logoutTimer;
-    let activityWriteTimer;
+    homeSend: document.getElementById("homeSend"),
+    chatSend: document.getElementById("chatSend"),
 
-    async function automaticLogout() {
+    homeVoice: document.getElementById("homeVoice"),
+    chatVoice: document.getElementById("chatVoice"),
 
-      clearTimeout(logoutTimer);
+    breadcrumbTitle: document.getElementById("breadcrumbTitle"),
 
-      await supabaseClient.auth.signOut();
+    sidebar: document.getElementById("sidebar"),
+    menuButton: document.getElementById("menuButton"),
+    closeSidebar: document.getElementById("closeSidebar"),
+    mobileOverlay: document.getElementById("mobileOverlay"),
 
-      window.location.replace(
-        LOGIN_PAGE + "?reason=inactive"
-      );
+    newChat: document.getElementById("newChat"),
 
-    }
+    studioPageTitle: document.getElementById("studioPageTitle"),
+    studioPageDescription: document.getElementById("studioPageDescription"),
+    studioPageIcon: document.getElementById("studioPageIcon"),
 
-    function checkInactivity() {
+    walletButton: document.getElementById("walletButton"),
+    walletBalance: document.getElementById("walletBalance"),
+    walletPageBalance: document.getElementById("walletPageBalance"),
+    walletTransactions: document.getElementById("walletTransactions"),
+    refreshWallet: document.getElementById("refreshWallet"),
 
-      const lastActivity = Number(
-        localStorage.getItem(ACTIVITY_KEY) || Date.now()
-      );
+    settingsButton: document.getElementById("settingsButton"),
+    upgradeButton: document.getElementById("upgradeButton"),
+    settingsUpgrade: document.getElementById("settingsUpgrade")
+  };
 
-      const inactiveTime = Date.now() - lastActivity;
+  // ==========================================
+  // APPLICATION STATE
+  // ==========================================
 
-      if (inactiveTime >= TIMEOUT_DURATION) {
-        automaticLogout();
-        return;
-      }
+  let currentUser = null;
+  let conversation = [];
+  let isSending = false;
+  let recognition = null;
+  let activeVoiceButton = null;
 
-      clearTimeout(logoutTimer);
+  const MAX_INPUT_LENGTH = 12000;
+  const MAX_HISTORY = 10;
 
-      logoutTimer = setTimeout(
-        automaticLogout,
-        TIMEOUT_DURATION - inactiveTime
-      );
+  const FUNCTION_NAME = "creova-general-ai";
 
-    }
+  // ==========================================
+  // NOTIFICATION
+  // ==========================================
 
-    function recordActivity() {
+  function notify(message) {
+    alert(message);
+  }
 
-      clearTimeout(activityWriteTimer);
+  // ==========================================
+  // AUTHENTICATION
+  // ==========================================
 
-      activityWriteTimer = setTimeout(() => {
+  const {
+    data: sessionData,
+    error: sessionError
+  } = await supabaseClient.auth.getSession();
 
-        localStorage.setItem(
-          ACTIVITY_KEY,
-          Date.now().toString()
-        );
+  if (sessionError || !sessionData.session) {
+    window.location.replace("login.html");
+    return;
+  }
 
-      }, 1000);
+  currentUser = sessionData.session.user;
 
-      checkInactivity();
+  // ==========================================
+  // USER PROFILE DISPLAY
+  // ==========================================
 
-    }
+  const avatar = document.getElementById("profileAvatar");
 
-    [
-      "click",
-      "mousemove",
-      "keydown",
-      "scroll",
-      "touchstart"
-    ].forEach(eventName => {
+  if (avatar && currentUser) {
 
-      document.addEventListener(
-        eventName,
-        recordActivity,
-        { passive: true }
-      );
+    const emailInitial = currentUser.email
+      ? currentUser.email.charAt(0).toUpperCase()
+      : "U";
 
-    });
-
-    window.addEventListener("storage", event => {
-
-      if (event.key === ACTIVITY_KEY) {
-        checkInactivity();
-      }
-
-    });
-
-    document.addEventListener("visibilitychange", () => {
-
-      if (!document.hidden) {
-        checkInactivity();
-      }
-
-    });
-
-    if (!localStorage.getItem(ACTIVITY_KEY)) {
-
-      localStorage.setItem(
-        ACTIVITY_KEY,
-        Date.now().toString()
-      );
-
-    }
-
-    checkInactivity();
-
-    document.body.style.visibility = "visible";
-
-  } catch (error) {
-
-    console.error("Workspace authentication error:", error);
-
-    window.location.replace(LOGIN_PAGE);
+    avatar.textContent = emailInitial;
 
   }
 
-});
-</script>
+  // ==========================================
+  // NAVIGATION
+  // ==========================================
 
-</body>
-</html>
+  const studioInformation = {
+
+    website: {
+      title: "Website Creator",
+      description: "Plan, design and build professional websites and web experiences.",
+      icon: "▣"
+    },
+
+    content: {
+      title: "Content Creator",
+      description: "Create engaging captions, scripts, marketing campaigns and social media content.",
+      icon: "✎"
+    },
+
+    business: {
+      title: "Business Assistant",
+      description: "Develop business ideas, plans, strategies and growth opportunities.",
+      icon: "◈"
+    },
+
+    design: {
+      title: "Image & Design Studio",
+      description: "Explore visual concepts, branding, logos and creative design ideas.",
+      icon: "✧"
+    },
+
+    writing: {
+      title: "Writing Studio",
+      description: "Create, edit and improve professional writing and documents.",
+      icon: "▤"
+    },
+
+    coding: {
+      title: "Coding Assistant",
+      description: "Learn programming, build applications and solve coding problems.",
+      icon: "⌘"
+    },
+
+    documents: {
+      title: "Documents & Files",
+      description: "Work with documents, files and information.",
+      icon: "▧"
+    },
+
+    presentation: {
+      title: "Presentation Maker",
+      description: "Plan and create clear, professional presentations.",
+      icon: "▥"
+    },
+
+    study: {
+      title: "Study Assistant",
+      description: "Understand difficult topics, practise questions and improve your learning.",
+      icon: "◉"
+    }
+
+  };
+
+  function closeSidebar() {
+
+    elements.sidebar?.classList.remove("open");
+    elements.mobileOverlay?.classList.remove("show");
+
+  }
+
+  function showView(viewName) {
+
+    document.querySelectorAll(".view").forEach(view => {
+      view.classList.remove("active-view");
+    });
+
+    document.querySelectorAll(".nav-item").forEach(item => {
+      item.classList.remove("active");
+    });
+
+    const titles = {
+      home: "AI Home",
+      assistant: "AI Assistant",
+      studio: "Specialist Studio",
+      settings: "Account Settings",
+      wallet: "My Wallet"
+    };
+
+    if (viewName === "home") {
+
+      elements.homeView?.classList.add("active-view");
+
+    } else if (viewName === "assistant") {
+
+      elements.chatView?.classList.add("active-view");
+
+    } else if (viewName === "settings") {
+
+      elements.settingsView?.classList.add("active-view");
+
+    } else if (viewName === "wallet") {
+
+      elements.walletView?.classList.add("active-view");
+
+      loadWallet();
+
+    } else if (studioInformation[viewName]) {
+
+      const studio = studioInformation[viewName];
+
+      elements.studioView?.classList.add("active-view");
+
+      if (elements.studioPageTitle) {
+        elements.studioPageTitle.textContent = studio.title;
+      }
+
+      if (elements.studioPageDescription) {
+        elements.studioPageDescription.textContent = studio.description;
+      }
+
+      if (elements.studioPageIcon) {
+        elements.studioPageIcon.textContent = studio.icon;
+      }
+
+      titles.studio = studio.title;
+
+    }
+
+    if (elements.breadcrumbTitle) {
+      elements.breadcrumbTitle.textContent =
+        titles[viewName] || "CREOVA AI";
+    }
+
+    closeSidebar();
+
+  }
+
+  document.querySelectorAll("[data-view]").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+      showView(button.dataset.view);
+
+      if (button.classList.contains("nav-item")) {
+        button.classList.add("active");
+      }
+
+    });
+
+  });
+
+  elements.settingsButton?.addEventListener("click", () => {
+    showView("settings");
+  });
+
+  elements.walletButton?.addEventListener("click", () => {
+    showView("wallet");
+  });
+
+  elements.menuButton?.addEventListener("click", () => {
+
+    elements.sidebar?.classList.add("open");
+    elements.mobileOverlay?.classList.add("show");
+
+  });
+
+  elements.closeSidebar?.addEventListener("click", closeSidebar);
+
+  elements.mobileOverlay?.addEventListener("click", closeSidebar);
+
+  document.getElementById("backHome")?.addEventListener("click", () => {
+    showView("home");
+  });
+
+  // ==========================================
+  // NEW CHAT
+  // ==========================================
+
+  function startNewChat() {
+
+    conversation = [];
+
+    if (elements.chatMessages) {
+      elements.chatMessages.innerHTML = "";
+    }
+
+    if (elements.homePrompt) {
+      elements.homePrompt.value = "";
+    }
+
+    if (elements.chatPrompt) {
+      elements.chatPrompt.value = "";
+    }
+
+    showView("assistant");
+
+  }
+
+  elements.newChat?.addEventListener("click", startNewChat);
+
+  // ==========================================
+  // MESSAGE DISPLAY
+  // ==========================================
+
+  function addMessage(text, sender) {
+
+    if (!elements.chatMessages) return;
+
+    const message = document.createElement("div");
+
+    message.className =
+      sender === "user"
+        ? "message user-message"
+        : "message ai-message";
+
+    // textContent prevents HTML injection.
+    message.textContent = text;
+
+    elements.chatMessages.appendChild(message);
+
+    elements.chatMessages.scrollTop =
+      elements.chatMessages.scrollHeight;
+
+  }
+
+  function showLoading() {
+
+    if (!elements.chatMessages) return;
+
+    const loading = document.createElement("div");
+
+    loading.id = "creovaLoading";
+    loading.className = "message ai-message";
+    loading.textContent = "CREOVA AI is thinking...";
+
+    elements.chatMessages.appendChild(loading);
+
+    elements.chatMessages.scrollTop =
+      elements.chatMessages.scrollHeight;
+
+  }
+
+  function removeLoading() {
+
+    document.getElementById("creovaLoading")?.remove();
+
+  }
+
+  // ==========================================
+  // ERROR MESSAGE EXTRACTION
+  // ==========================================
+
+  async function getFunctionError(error) {
+
+    let message = error?.message || "Something went wrong.";
+
+    try {
+
+      if (error?.context instanceof Response) {
+
+        const response = error.context.clone();
+
+        const body = await response.json();
+
+        message =
+          body.error ||
+          body.message ||
+          body.details ||
+          message;
+
+      } else if (error?.context) {
+
+        const context = error.context;
+
+        if (typeof context.json === "function") {
+
+          const body = await context.json();
+
+          message =
+            body.error ||
+            body.message ||
+            message;
+
+        }
+
+      }
+
+    } catch (parseError) {
+
+      console.warn("Could not parse backend error:", parseError);
+
+    }
+
+    return message;
+
+  }
+
+  // ==========================================
+  // GENERAL AI CHAT
+  // ==========================================
+
+  async function sendMessage(inputElement) {
+
+    if (isSending) return;
+
+    const prompt = inputElement?.value.trim();
+
+    if (!prompt) return;
+
+    if (prompt.length > MAX_INPUT_LENGTH) {
+
+      notify(
+        "Your message is too long. Please keep it under 12,000 characters."
+      );
+
+      return;
+
+    }
+
+    isSending = true;
+
+    showView("assistant");
+
+    addMessage(prompt, "user");
+
+    inputElement.value = "";
+
+    const history = conversation.slice(-MAX_HISTORY);
+
+    conversation.push({
+      role: "user",
+      content: prompt
+    });
+
+    if (conversation.length > MAX_HISTORY * 2) {
+      conversation = conversation.slice(-MAX_HISTORY * 2);
+    }
+
+    if (elements.chatSend) {
+      elements.chatSend.disabled = true;
+      elements.chatSend.textContent = "Thinking...";
+    }
+
+    if (elements.homeSend) {
+      elements.homeSend.disabled = true;
+      elements.homeSend.textContent = "Thinking...";
+    }
+
+    showLoading();
+
+    try {
+
+      const { data, error } = await supabaseClient.functions.invoke(
+        FUNCTION_NAME,
+        {
+          body: {
+            message: prompt,
+            messages: [
+              ...history,
+              {
+                role: "user",
+                content: prompt
+              }
+            ]
+          }
+        }
+      );
+
+      removeLoading();
+
+      if (error) {
+
+        throw new Error(
+          await getFunctionError(error)
+        );
+
+      }
+
+      if (!data) {
+        throw new Error("The AI service returned an empty response.");
+      }
+
+      if (data.success === false) {
+
+        throw new Error(
+          data.error || "CREOVA AI could not complete your request."
+        );
+
+      }
+
+      const answer =
+        data.answer ||
+        data.response ||
+        data.message;
+
+      if (!answer || typeof answer !== "string") {
+
+        throw new Error(
+          "CREOVA AI returned an empty answer. Please try again."
+        );
+
+      }
+
+      addMessage(answer, "ai");
+
+      conversation.push({
+        role: "assistant",
+        content: answer
+      });
+
+      // General AI is free.
+      // Never deduct wallet credits here.
+
+      if (data.credits_deducted !== undefined &&
+          Number(data.credits_deducted) !== 0) {
+
+        console.warn(
+          "Unexpected General AI credit deduction reported:",
+          data.credits_deducted
+        );
+
+      }
+
+      console.log("CREOVA AI response received.", {
+        provider: data.provider,
+        model: data.model,
+        creditsDeducted: data.credits_deducted
+      });
+
+      // Update displayed balance if backend supplies it.
+      if (data.remaining_credits !== undefined &&
+          data.remaining_credits !== null) {
+
+        updateWalletDisplay(data.remaining_credits);
+
+      }
+
+    } catch (error) {
+
+      removeLoading();
+
+      console.error("CREOVA AI error:", error);
+
+      addMessage(
+        "I couldn't complete that request. " +
+        (error.message || "Please try again."),
+        "ai"
+      );
+
+      // Remove the failed user message from conversation history.
+      conversation.pop();
+
+    } finally {
+
+      isSending = false;
+
+      if (elements.chatSend) {
+        elements.chatSend.disabled = false;
+        elements.chatSend.textContent = "Send ↑";
+      }
+
+      if (elements.homeSend) {
+        elements.homeSend.disabled = false;
+        elements.homeSend.textContent = "Send ↑";
+      }
+
+    }
+
+  }
+
+  elements.homeSend?.addEventListener("click", () => {
+    sendMessage(elements.homePrompt);
+  });
+
+  elements.chatSend?.addEventListener("click", () => {
+    sendMessage(elements.chatPrompt);
+  });
+
+  // ==========================================
+  // ENTER TO SEND
+  // ==========================================
+
+  [elements.homePrompt, elements.chatPrompt].forEach(input => {
+
+    input?.addEventListener("keydown", event => {
+
+      if (
+        event.key === "Enter" &&
+        !event.shiftKey &&
+        !event.isComposing
+      ) {
+
+        event.preventDefault();
+
+        sendMessage(input);
+
+      }
+
+    });
+
+  });
+
+  // ==========================================
+  // QUICK PROMPTS
+  // ==========================================
+
+  document.querySelectorAll(".suggestion").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+      const prompt = button.dataset.prompt;
+
+      if (!prompt) return;
+
+      showView("assistant");
+
+      elements.chatPrompt.value = prompt;
+
+      elements.chatPrompt.focus();
+
+    });
+
+  });
+
+  // ==========================================
+  // MICROPHONE / SPEECH TO TEXT
+  // ==========================================
+
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  function setupVoiceRecognition(button, input) {
+
+    if (!button || !input) return;
+
+    if (!SpeechRecognition) {
+
+      button.addEventListener("click", () => {
+
+        notify(
+          "Voice input is not supported by this browser. " +
+          "Please use an updated version of Google Chrome or Microsoft Edge."
+        );
+
+      });
+
+      return;
+
+    }
+
+    button.addEventListener("click", () => {
+
+      if (recognition) {
+
+        recognition.stop();
+
+        return;
+
+      }
+
+      try {
+
+        recognition = new SpeechRecognition();
+
+        recognition.lang = "en-NG";
+        recognition.continuous = false;
+        recognition.interimResults = true;
+
+        activeVoiceButton = button;
+
+        button.classList.add("listening");
+        button.textContent = "🔴";
+
+        let finalTranscript = "";
+
+        recognition.onresult = event => {
+
+          let interimTranscript = "";
+
+          for (
+            let i = event.resultIndex;
+            i < event.results.length;
+            i++
+          ) {
+
+            const transcript =
+              event.results[i][0].transcript;
+
+            if (event.results[i].isFinal) {
+              finalTranscript += transcript;
+            } else {
+              interimTranscript += transcript;
+            }
+
+          }
+
+          input.value =
+            (input.dataset.voiceOriginal || "") +
+            finalTranscript +
+            interimTranscript;
+
+        };
+
+        input.dataset.voiceOriginal =
+          input.value
+            ? input.value + " "
+            : "";
+
+        recognition.onerror = event => {
+
+          console.warn("Speech recognition error:", event.error);
+
+          if (event.error === "not-allowed") {
+            notify("Please allow microphone access in your browser.");
+          }
+
+        };
+
+        recognition.onend = () => {
+
+          if (activeVoiceButton) {
+
+            activeVoiceButton.classList.remove("listening");
+            activeVoiceButton.textContent = "🎙";
+
+          }
+
+          recognition = null;
+          activeVoiceButton = null;
+
+          delete input.dataset.voiceOriginal;
+
+          input.focus();
+
+        };
+
+        recognition.start();
+
+      } catch (error) {
+
+        console.error("Microphone error:", error);
+
+        recognition = null;
+        activeVoiceButton = null;
+
+        button.classList.remove("listening");
+        button.textContent = "🎙";
+
+        notify("Unable to start microphone. Please try again.");
+
+      }
+
+    });
+
+  }
+
+  setupVoiceRecognition(
+    elements.homeVoice,
+    elements.homePrompt
+  );
+
+  setupVoiceRecognition(
+    elements.chatVoice,
+    elements.chatPrompt
+  );
+
+  // ==========================================
+  // WALLET DISPLAY
+  // ==========================================
+
+  function formatCredits(value) {
+
+    const number = Number(value);
+
+    if (!Number.isFinite(number)) return "0";
+
+    return number.toLocaleString();
+
+  }
+
+  function updateWalletDisplay(balance) {
+
+    const formatted = formatCredits(balance);
+
+    if (elements.walletBalance) {
+      elements.walletBalance.textContent = formatted;
+    }
+
+    if (elements.walletPageBalance) {
+      elements.walletPageBalance.textContent =
+        formatted + " credits";
+    }
+
+  }
+
+  // ==========================================
+  // LOAD WALLET BALANCE
+  // ==========================================
+
+  async function loadWallet() {
+
+    if (!currentUser) return;
+
+    if (elements.walletBalance) {
+      elements.walletBalance.textContent = "Loading...";
+    }
+
+    try {
+
+      const { data, error } = await supabaseClient
+        .from("credit_wallets")
+        .select("balance")
+        .eq("user_id", currentUser.id)
+        .maybeSingle();
+
+      if (error) throw error;
+
+      const balance = data?.balance ?? 0;
+
+      updateWalletDisplay(balance);
+
+      await loadTransactions();
+
+    } catch (error) {
+
+      console.error("Wallet loading error:", error);
+
+      if (elements.walletBalance) {
+        elements.walletBalance.textContent = "Unavailable";
+      }
+
+      if (elements.walletPageBalance) {
+        elements.walletPageBalance.textContent = "Unavailable";
+      }
+
+      if (elements.walletTransactions) {
+        elements.walletTransactions.textContent =
+          "Unable to load transactions. Please try again.";
+      }
+
+    }
+
+  }
+
+  // ==========================================
+  // TRANSACTION HISTORY
+  // ==========================================
+
+  async function loadTransactions() {
+
+    if (!currentUser || !elements.walletTransactions) return;
+
+    elements.walletTransactions.textContent =
+      "Loading transactions...";
+
+    try {
+
+      const { data, error } = await supabaseClient
+        .from("credit_transactions")
+        .select(
+          "id, transaction_type, amount, balance_after, description, reference_id, created_at"
+        )
+        .eq("user_id", currentUser.id)
+        .order("created_at", { ascending: false })
+        .limit(50);
+
+      if (error) throw error;
+
+      elements.walletTransactions.innerHTML = "";
+
+      if (!data || data.length === 0) {
+
+        elements.walletTransactions.textContent =
+          "No transactions yet.";
+
+        return;
+
+      }
+
+      const table = document.createElement("div");
+
+      table.className = "transaction-list";
+
+      data.forEach(transaction => {
+
+        const row = document.createElement("div");
+
+        row.className = "transaction-row";
+
+        const description = document.createElement("div");
+
+        description.className = "transaction-description";
+
+        const title = document.createElement("strong");
+
+        title.textContent =
+          transaction.description ||
+          transaction.transaction_type ||
+          "Wallet transaction";
+
+        const date = document.createElement("small");
+
+        date.textContent = new Date(
+          transaction.created_at
+        ).toLocaleString();
+
+        description.appendChild(title);
+        description.appendChild(date);
+
+        const amount = document.createElement("div");
+
+        amount.className = "transaction-amount";
+
+        const numericAmount = Number(transaction.amount || 0);
+
+        amount.textContent =
+          (numericAmount > 0 ? "+" : "") +
+          formatCredits(numericAmount);
+
+        const balance = document.createElement("small");
+
+        balance.textContent =
+          "Balance: " +
+          formatCredits(transaction.balance_after);
+
+        const amountContainer = document.createElement("div");
+
+        amountContainer.appendChild(amount);
+        amountContainer.appendChild(balance);
+
+        row.appendChild(description);
+        row.appendChild(amountContainer);
+
+        table.appendChild(row);
+
+      });
+
+      elements.walletTransactions.appendChild(table);
+
+    } catch (error) {
+
+      console.error("Transaction history error:", error);
+
+      elements.walletTransactions.textContent =
+        "Unable to retrieve transaction history.";
+
+    }
+
+  }
+
+  elements.refreshWallet?.addEventListener("click", loadWallet);
+
+  // ==========================================
+  // UPGRADE BUTTONS
+  // ==========================================
+
+  function openPricing() {
+
+    window.location.href = "pricing.html";
+
+  }
+
+  elements.upgradeButton?.addEventListener("click", openPricing);
+
+  elements.settingsUpgrade?.addEventListener("click", openPricing);
+
+  // ==========================================
+  // INITIALIZE WORKSPACE
+  // ==========================================
+
+  await loadWallet();
+
+  showView("home");
+
+  console.log("CREOVA AI workspace initialized successfully.");
+
+});
