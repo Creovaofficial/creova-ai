@@ -18,10 +18,12 @@
 
     <div class="brand">
       <div class="brand-icon">C</div>
+
       <div>
         <h2>CREOVA<span> AI</span></h2>
         <small>Create Without Limits.</small>
       </div>
+
       <button class="close-sidebar" id="closeSidebar" type="button">×</button>
     </div>
 
@@ -51,35 +53,70 @@
     <button class="nav-item" data-view="presentation" type="button">▥ <span>Presentation Maker</span></button>
     <button class="nav-item" data-view="study" type="button">◉ <span>Study Assistant</span></button>
 
+    <!-- ABOUT -->
+    <div class="side-label">CREOVA AI</div>
+
+    <button class="nav-item" data-view="about" type="button">
+      ⓘ <span>About CREOVA AI</span>
+    </button>
+
+    <!-- SIDEBAR BOTTOM -->
     <div class="sidebar-bottom">
 
       <div class="plan-card">
+
         <div class="plan-top">
           <span>YOUR PLAN</span>
           <span class="plan-badge">FREE</span>
         </div>
+
         <h3>Explore CREOVA AI</h3>
-        <p>Unlock more possibilities with an upgraded plan.</p>
-        <button id="upgradeButton" type="button">Explore Plans →</button>
+
+        <p>
+          Unlock more possibilities with an upgraded plan.
+        </p>
+
+        <button id="upgradeButton" type="button">
+          Explore Plans →
+        </button>
+
       </div>
 
       <button class="bottom-link" id="settingsButton" type="button">
         ⚙ <span>Account Settings</span>
       </button>
 
+      <button class="bottom-link" id="walletButtonSidebar" type="button">
+        ◈ <span>My Credit Wallet</span>
+      </button>
+
       <a class="bottom-link" href="index.html">
         ↗ <span>Back to Website</span>
       </a>
 
+      <div class="sidebar-divider"></div>
+
+      <div class="sidebar-copyright">
+        © 2027 CREOVA AI
+      </div>
+
+      <button class="bottom-link logout-button" id="logoutButton" type="button">
+        ⇥ <span>Logout</span>
+      </button>
+
     </div>
+
   </aside>
+
 
   <!-- MAIN AREA -->
   <main class="main-area">
 
     <header class="topbar">
 
-      <button class="menu-button" id="menuButton" type="button">☰</button>
+      <button class="menu-button" id="menuButton" type="button">
+        ☰
+      </button>
 
       <div class="breadcrumb">
         CREOVA AI <span>/</span>
@@ -89,26 +126,35 @@
       <div class="topbar-right">
 
         <button class="wallet-display" id="walletButton" type="button" title="View your wallet">
+
           <span class="wallet-icon">◈</span>
+
           <span class="wallet-details">
             <small>MY CREDITS</small>
             <strong id="walletBalance">Loading...</strong>
           </span>
+
         </button>
 
-        <span class="online-status"><i></i> Workspace</span>
+        <span class="online-status">
+          <i></i> Workspace
+        </span>
 
         <div class="profile-avatar" id="profileAvatar">U</div>
 
       </div>
+
     </header>
 
+
     <section class="content-area">
+
 
       <!-- AI HOME -->
       <div id="homeView" class="view active-view">
 
         <div class="welcome-section">
+
           <div class="welcome-tag">
             <span>✦</span> YOUR INTELLIGENT CREATIVE SPACE
           </div>
@@ -119,7 +165,9 @@
             Think bigger. Work smarter. Create without limits.<br>
             Your ideas deserve powerful tools.
           </p>
+
         </div>
+
 
         <div class="home-composer">
 
@@ -131,34 +179,64 @@
           <div class="composer-bottom">
 
             <div class="composer-tools">
+
               <label class="attach-button" for="homeFile">
                 ＋ <span>Attach</span>
               </label>
+
               <input type="file" id="homeFile" hidden>
+
               <span id="homeFileName" class="file-name"></span>
+
             </div>
 
             <div class="composer-actions">
-              <button class="icon-button voice-button" id="homeVoice" type="button" title="Voice input">🎙</button>
-              <button class="send-button" id="homeSend" type="button">Send ↑</button>
+
+              <button class="icon-button voice-button" id="homeVoice" type="button" title="Voice input">
+                🎙
+              </button>
+
+              <button class="send-button" id="homeSend" type="button">
+                Send ↑
+              </button>
+
             </div>
 
           </div>
+
         </div>
+
 
         <div class="suggestion-row">
-          <button class="suggestion" data-prompt="Help me build a professional website" type="button">🌐 Build a website</button>
-          <button class="suggestion" data-prompt="Help me create a business plan" type="button">💼 Create a business plan</button>
-          <button class="suggestion" data-prompt="Help me write an engaging social media post" type="button">✍ Create content</button>
-          <button class="suggestion" data-prompt="Help me understand a difficult topic" type="button">🎓 Learn something</button>
+
+          <button class="suggestion" data-prompt="Help me build a professional website" type="button">
+            🌐 Build a website
+          </button>
+
+          <button class="suggestion" data-prompt="Help me create a business plan" type="button">
+            💼 Create a business plan
+          </button>
+
+          <button class="suggestion" data-prompt="Help me write an engaging social media post" type="button">
+            ✍ Create content
+          </button>
+
+          <button class="suggestion" data-prompt="Help me understand a difficult topic" type="button">
+            🎓 Learn something
+          </button>
+
         </div>
 
+
         <div class="section-heading">
+
           <div>
             <h2>Explore your AI studios</h2>
             <p>Dedicated workspaces for different kinds of work.</p>
           </div>
+
         </div>
+
 
         <div class="studio-grid">
 
@@ -227,15 +305,23 @@
 
         </div>
 
+
         <div class="platform-note">
+
           <span>✦</span>
+
           <div>
             <strong>One platform. Many possibilities.</strong>
-            <p>CREOVA AI brings your creative and productivity tools together in one workspace.</p>
+            <p>
+              CREOVA AI brings your creative and productivity tools together in one workspace.
+            </p>
           </div>
+
         </div>
 
       </div>
+
+
 
       <!-- SPECIALIST STUDIO -->
       <div id="studioView" class="view">
@@ -248,35 +334,57 @@
 
           <div class="studio-page-icon" id="studioPageIcon">✦</div>
 
-          <div class="welcome-tag">CREOVA AI SPECIALIST WORKSPACE</div>
+          <div class="welcome-tag">
+            CREOVA AI SPECIALIST WORKSPACE
+          </div>
 
           <h1 id="studioPageTitle">Your Studio</h1>
 
           <p id="studioPageDescription"></p>
 
           <div class="development-card">
+
             <div class="development-symbol">✦</div>
+
             <h2>Your dedicated workspace</h2>
+
             <p>
               This studio is part of the CREOVA AI platform.
               Its specialist tools and AI capabilities are being connected and developed.
             </p>
-            <span class="development-status">STUDIO SETUP IN PROGRESS</span>
+
+            <span class="development-status">
+              STUDIO SETUP IN PROGRESS
+            </span>
+
           </div>
 
         </div>
+
       </div>
+
+
 
       <!-- GENERAL AI CHAT -->
       <div id="chatView" class="view">
 
         <div class="chat-heading">
-          <div class="welcome-tag">CREOVA AI ASSISTANT</div>
+
+          <div class="welcome-tag">
+            CREOVA AI ASSISTANT
+          </div>
+
           <h1>Let's work on your idea.</h1>
-          <p>Ask a question, explore an idea or get help with a task.</p>
+
+          <p>
+            Ask a question, explore an idea or get help with a task.
+          </p>
+
         </div>
 
+
         <div id="chatMessages" class="chat-messages"></div>
+
 
         <div class="chat-composer">
 
@@ -289,24 +397,41 @@
           <div class="composer-bottom">
 
             <div class="composer-tools">
-              <label class="attach-button" for="chatFile">＋ Attach file</label>
+
+              <label class="attach-button" for="chatFile">
+                ＋ Attach file
+              </label>
+
               <input type="file" id="chatFile" hidden>
+
               <span id="chatFileName" class="file-name"></span>
+
             </div>
 
             <div class="composer-actions">
-              <button class="icon-button" id="chatVoice" type="button" title="Voice input">🎙</button>
-              <button class="send-button" id="chatSend" type="button">Send ↑</button>
+
+              <button class="icon-button" id="chatVoice" type="button" title="Voice input">
+                🎙
+              </button>
+
+              <button class="send-button" id="chatSend" type="button">
+                Send ↑
+              </button>
+
             </div>
 
           </div>
+
         </div>
+
 
         <p class="disclaimer">
           CREOVA AI can make mistakes. Verify important information.
         </p>
 
       </div>
+
+
 
       <!-- ACCOUNT SETTINGS -->
       <div id="settingsView" class="view">
@@ -319,67 +444,630 @@
 
           <p>Manage your CREOVA AI account and workspace.</p>
 
-          <div class="settings-card">
-            <h3>Account information</h3>
-            <p>Your account profile and security settings will appear here.</p>
-          </div>
 
           <div class="settings-card">
+
+            <h3>Account information</h3>
+
+            <p>
+              Your account profile and security settings will appear here.
+            </p>
+
+          </div>
+
+
+          <div class="settings-card">
+
             <h3>Credit Wallet</h3>
-            <p>Manage your credits and explore available credit packages.</p>
+
+            <p>
+              Manage your credits and explore available credit packages.
+            </p>
+
             <button class="send-button" id="settingsUpgrade" type="button">
               Explore Credit Packages
             </button>
+
           </div>
 
+
           <div class="settings-card">
+
             <h3>Security</h3>
-            <p>Account security and sign-out controls will be connected here.</p>
+
+            <p>
+              Account security and sign-out controls will be connected here.
+            </p>
+
           </div>
 
         </div>
 
       </div>
+
+
 
       <!-- WALLET -->
       <div id="walletView" class="view">
 
         <div class="settings-page">
 
-          <div class="welcome-tag">YOUR CREOVA AI CREDITS</div>
+          <div class="welcome-tag">
+            YOUR CREOVA AI CREDITS
+          </div>
 
           <h1>My Wallet</h1>
 
-          <p>View your available credits and transaction history.</p>
+          <p>
+            View your available credits and transaction history.
+          </p>
+
 
           <div class="settings-card wallet-card">
+
             <h3>Available Balance</h3>
+
             <h1 id="walletPageBalance">Loading...</h1>
+
             <button class="send-button" id="refreshWallet" type="button">
               ↻ Refresh Wallet
             </button>
+
           </div>
 
+
           <div class="settings-card">
+
             <h3>Transaction History</h3>
-            <p>Your recent credit purchases and usage will appear below.</p>
+
+            <p>
+              Your recent credit purchases and usage will appear below.
+            </p>
+
             <div id="walletTransactions">
               Loading transactions...
             </div>
+
           </div>
 
         </div>
 
       </div>
 
+
+
+      <!-- ABOUT CREOVA AI -->
+      <div id="aboutView" class="view">
+
+        <div class="settings-page about-page">
+
+          <div class="welcome-tag">
+            ✦ GET TO KNOW US
+          </div>
+
+          <h1>
+            About <span>CREOVA AI</span>
+          </h1>
+
+          <p class="about-intro">
+            A smarter space for knowledge, creativity, productivity and innovation.
+          </p>
+
+
+          <!-- BRAND INTRODUCTION -->
+          <div class="settings-card about-hero">
+
+            <div class="about-logo">C</div>
+
+            <h2>CREOVA AI</h2>
+
+            <h3>Create Without Limits.</h3>
+
+            <p>
+              CREOVA AI is an intelligent creative and productivity platform
+              designed to help people think, learn, create, build and turn
+              their ideas into meaningful results.
+            </p>
+
+          </div>
+
+
+
+          <!-- OUR STORY -->
+          <div class="settings-card">
+
+            <h2>Our Story</h2>
+
+            <p>
+              CREOVA AI was created from a simple idea: powerful technology
+              should be more accessible and useful in everyday life.
+            </p>
+
+            <p>
+              People have ideas, ambitions and problems they want to solve,
+              but finding the right knowledge and tools can sometimes be
+              difficult.
+            </p>
+
+            <p>
+              CREOVA AI aims to bring intelligent assistance, creative tools
+              and practical productivity solutions together in one accessible
+              workspace.
+            </p>
+
+          </div>
+
+
+
+          <!-- OUR MISSION -->
+          <div class="settings-card">
+
+            <h2>Our Mission</h2>
+
+            <p>
+              Our mission is to improve access to knowledge, make everyday
+              work easier and help people turn their ideas into real results.
+            </p>
+
+            <p>
+              We want individuals, students, creators, entrepreneurs and
+              businesses to have access to useful AI-powered tools that
+              support their goals.
+            </p>
+
+          </div>
+
+
+
+          <!-- OUR VISION -->
+          <div class="settings-card">
+
+            <h2>Our Vision</h2>
+
+            <p>
+              Our vision is to build a platform where intelligence,
+              creativity and productivity work together.
+            </p>
+
+            <p>
+              We aim to make CREOVA AI a dependable digital workspace
+              where people can move from an idea to a plan, from a plan
+              to creation, and from creation to meaningful results.
+            </p>
+
+          </div>
+
+
+
+          <!-- WHAT WE OFFER -->
+          <div class="settings-card">
+
+            <h2>What CREOVA AI Offers</h2>
+
+            <p>
+              CREOVA AI is being developed as more than a traditional
+              AI chatbot. It is designed to bring multiple specialist
+              capabilities into one connected workspace.
+            </p>
+
+            <p>
+              Users can access General AI for everyday assistance while
+              specialist studios are developed to handle more dedicated
+              creative, learning and productivity tasks.
+            </p>
+
+          </div>
+
+
+
+          <!-- GENERAL AI -->
+          <div class="settings-card about-feature">
+
+            <h3>✦ General AI Assistant</h3>
+
+            <p>
+              Your intelligent assistant for asking questions, learning,
+              exploring ideas, writing, understanding code and getting
+              help with everyday tasks.
+            </p>
+
+            <span class="feature-status available">
+              CORE PLATFORM FEATURE
+            </span>
+
+          </div>
+
+
+
+          <!-- SPECIALIST STUDIOS -->
+          <div class="section-heading about-section-heading">
+
+            <div>
+              <h2>Our AI Studios</h2>
+
+              <p>
+                Explore the specialist capabilities planned for CREOVA AI.
+              </p>
+            </div>
+
+          </div>
+
+
+          <div class="about-studio-grid">
+
+
+            <div class="settings-card about-feature">
+              <h3>🎨 Image Creation Studio</h3>
+              <p>
+                Create images, edit pictures, explore visual concepts,
+                develop product photography and produce creative artwork.
+              </p>
+              <span class="feature-status planned">PLANNED</span>
+            </div>
+
+
+            <div class="settings-card about-feature">
+              <h3>🎬 Video Creation Studio</h3>
+              <p>
+                Turn ideas, scripts and images into videos, advertisements,
+                presentations and social media content.
+              </p>
+              <span class="feature-status planned">PLANNED</span>
+            </div>
+
+
+            <div class="settings-card about-feature">
+              <h3>⌘ Coding Studio</h3>
+              <p>
+                Build websites and applications, write code, understand
+                programming and troubleshoot development problems.
+              </p>
+              <span class="feature-status planned">PLANNED</span>
+            </div>
+
+
+            <div class="settings-card about-feature">
+              <h3>✍ Writing Studio</h3>
+              <p>
+                Create articles, letters, reports, proposals, stories
+                and professional written documents.
+              </p>
+              <span class="feature-status planned">PLANNED</span>
+            </div>
+
+
+            <div class="settings-card about-feature">
+              <h3>💼 Business Assistant</h3>
+              <p>
+                Develop business ideas, plans, strategies, marketing
+                approaches and growth opportunities.
+              </p>
+              <span class="feature-status planned">PLANNED</span>
+            </div>
+
+
+            <div class="settings-card about-feature">
+              <h3>📄 Documents Studio</h3>
+              <p>
+                Upload, analyse, summarise, compare and create useful
+                documents and files.
+              </p>
+              <span class="feature-status planned">PLANNED</span>
+            </div>
+
+
+            <div class="settings-card about-feature">
+              <h3>📊 Presentation Studio</h3>
+              <p>
+                Create professional presentations, organise information
+                into slides and prepare presentation files.
+              </p>
+              <span class="feature-status planned">PLANNED</span>
+            </div>
+
+
+            <div class="settings-card about-feature">
+              <h3>✧ Design Studio</h3>
+              <p>
+                Develop brand identities, logos, posters, flyers
+                and other visual communication materials.
+              </p>
+              <span class="feature-status planned">PLANNED</span>
+            </div>
+
+
+            <div class="settings-card about-feature">
+              <h3>📱 Content Studio</h3>
+              <p>
+                Create social media captions, content calendars,
+                advertising scripts and marketing campaigns.
+              </p>
+              <span class="feature-status planned">PLANNED</span>
+            </div>
+
+
+            <div class="settings-card about-feature">
+              <h3>🎓 Study Studio</h3>
+              <p>
+                Learn difficult topics, practise questions, prepare
+                for examinations and improve understanding.
+              </p>
+              <span class="feature-status planned">PLANNED</span>
+            </div>
+
+
+            <div class="settings-card about-feature">
+              <h3>🔎 Research Studio</h3>
+              <p>
+                Explore subjects, investigate questions and organise
+                research with supporting sources.
+              </p>
+              <span class="feature-status planned">PLANNED</span>
+            </div>
+
+
+            <div class="settings-card about-feature">
+              <h3>📈 Data Analysis Studio</h3>
+              <p>
+                Analyse spreadsheets, understand datasets, calculate
+                useful figures and create charts.
+              </p>
+              <span class="feature-status planned">PLANNED</span>
+            </div>
+
+
+            <div class="settings-card about-feature">
+              <h3>🎙 Voice Studio</h3>
+              <p>
+                Work with speech recognition, audio transcription
+                and AI-generated voice experiences.
+              </p>
+              <span class="feature-status planned">PLANNED</span>
+            </div>
+
+
+            <div class="settings-card about-feature">
+              <h3>🌍 Language Learning Studio</h3>
+              <p>
+                Learn languages through lessons, vocabulary,
+                grammar, pronunciation, conversation and quizzes.
+              </p>
+              <span class="feature-status planned">PLANNED</span>
+            </div>
+
+
+            <div class="settings-card about-feature">
+              <h3>💼 Career Studio</h3>
+              <p>
+                Prepare CVs, cover letters, career plans
+                and job application materials.
+              </p>
+              <span class="feature-status planned">PLANNED</span>
+            </div>
+
+
+            <div class="settings-card about-feature">
+              <h3>🎤 AI Interview Coach</h3>
+              <p>
+                Practise job interviews, answer questions and receive
+                feedback to improve interview confidence.
+              </p>
+              <span class="feature-status planned">PLANNED</span>
+            </div>
+
+
+            <div class="settings-card about-feature">
+              <h3>💰 Personal Finance Learning</h3>
+              <p>
+                Learn about budgeting, saving, responsible borrowing,
+                financial planning and money management.
+              </p>
+              <span class="feature-status planned">PLANNED</span>
+            </div>
+
+
+            <div class="settings-card about-feature">
+              <h3>📝 Meeting Assistant</h3>
+              <p>
+                Organise meeting notes, summaries, decisions
+                and important action points.
+              </p>
+              <span class="feature-status planned">PLANNED</span>
+            </div>
+
+
+            <div class="settings-card about-feature">
+              <h3>🌐 Website Builder</h3>
+              <p>
+                Turn website ideas into structured website designs
+                and working web experiences.
+              </p>
+              <span class="feature-status planned">PLANNED</span>
+            </div>
+
+
+            <div class="settings-card about-feature">
+              <h3>📱 App Planner</h3>
+              <p>
+                Turn application ideas into development plans,
+                features, user flows and prototypes.
+              </p>
+              <span class="feature-status planned">PLANNED</span>
+            </div>
+
+
+            <div class="settings-card about-feature">
+              <h3>📣 Social Media Manager</h3>
+              <p>
+                Organise content calendars and manage social media
+                campaigns through supported integrations.
+              </p>
+              <span class="feature-status planned">PLANNED</span>
+            </div>
+
+
+            <div class="settings-card about-feature">
+              <h3>⚡ Personal Productivity Studio</h3>
+              <p>
+                Organise tasks, set goals, manage projects
+                and monitor progress.
+              </p>
+              <span class="feature-status planned">PLANNED</span>
+            </div>
+
+          </div>
+
+
+
+          <!-- SPECIAL PLATFORM CAPABILITIES -->
+          <div class="section-heading about-section-heading">
+
+            <div>
+              <h2>More Than AI Tools</h2>
+
+              <p>
+                The connected capabilities we aim to develop across the platform.
+              </p>
+            </div>
+
+          </div>
+
+
+          <div class="settings-card">
+
+            <h3>CREOVA Memory</h3>
+
+            <p>
+              With appropriate user permission and controls,
+              CREOVA AI aims to remember useful preferences
+              and project information to support continuity.
+            </p>
+
+          </div>
+
+
+          <div class="settings-card">
+
+            <h3>Project Builder</h3>
+
+            <p>
+              Turn ideas into organised projects with goals,
+              tasks, plans and practical next steps.
+            </p>
+
+          </div>
+
+
+          <div class="settings-card">
+
+            <h3>Project Continuation</h3>
+
+            <p>
+              Save work and return to ongoing projects
+              without starting everything from the beginning.
+            </p>
+
+          </div>
+
+
+          <div class="settings-card">
+
+            <h3>Learn While Creating</h3>
+
+            <p>
+              Understand the process while CREOVA AI helps
+              you create, build and complete tasks.
+            </p>
+
+          </div>
+
+
+          <div class="settings-card">
+
+            <h3>Smart AI Recommendations</h3>
+
+            <p>
+              Receive useful suggestions about which studio
+              or capability can help you achieve your goal.
+            </p>
+
+          </div>
+
+
+
+          <!-- OUR COMMITMENT -->
+          <div class="settings-card">
+
+            <h2>Our Commitment</h2>
+
+            <p>
+              We are committed to continuously improving CREOVA AI,
+              expanding its capabilities and making its tools more
+              useful, reliable and accessible.
+            </p>
+
+            <p>
+              Our goal is to build technology that helps people
+              move beyond ideas and make meaningful progress.
+            </p>
+
+          </div>
+
+
+
+          <!-- FOUNDER -->
+          <div class="settings-card about-founder">
+
+            <div class="welcome-tag">
+              THE VISION BEHIND CREOVA AI
+            </div>
+
+            <h2>Founded by</h2>
+
+            <h3>Joshua Ifeanyi James</h3>
+
+            <p>
+              CREOVA AI was founded with the vision of making
+              intelligent technology, creativity and productivity
+              more accessible to people.
+            </p>
+
+          </div>
+
+
+
+          <!-- FINAL BRAND MESSAGE -->
+          <div class="about-final">
+
+            <div class="about-logo">C</div>
+
+            <h2>CREOVA AI</h2>
+
+            <p>
+              Your ideas deserve the opportunity to become reality.
+            </p>
+
+            <h3>Create Without Limits.</h3>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
     </section>
+
   </main>
 
 </div>
 
+
+<!-- MOBILE OVERLAY -->
 <div class="mobile-overlay" id="mobileOverlay"></div>
 
-<!-- REQUIRED APPLICATION SCRIPTS -->
+
+<!-- APPLICATION SCRIPTS -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script src="workspace.js"></script>
