@@ -1,6 +1,7 @@
 // ============================================================
 // CREOVA AI — COMPLETE WORKSPACE APPLICATION
-// Version 2.2
+// Version 2.3
+// Account Settings + Credit Purchase Navigation
 // Worldwide Awareness + Live Source Citations
 // Create Without Limits.
 // ============================================================
@@ -93,6 +94,25 @@ document.addEventListener("DOMContentLoaded", async () => {
         settingsUpgrade: $("settingsUpgrade"),
         upgradeButton: $("upgradeButton"),
 
+        // Account Settings
+        settingsBack: $("settingsBack"),
+
+        accountCustomerId: $("accountCustomerId"),
+        accountEmail: $("accountEmail"),
+        accountFullName: $("accountFullName"),
+
+        saveProfileButton: $("saveProfileButton"),
+        profileStatus: $("profileStatus"),
+
+        newAccountPassword: $("newAccountPassword"),
+        confirmAccountPassword: $("confirmAccountPassword"),
+
+        changePasswordButton: $("changePasswordButton"),
+        passwordStatus: $("passwordStatus"),
+
+        settingsWalletButton: $("settingsWalletButton"),
+        settingsLogoutButton: $("settingsLogoutButton"),
+
         logoutButton: $("logoutButton")
     };
 
@@ -105,7 +125,16 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     let conversation = [];
     let isSending = false;
+
     let currentView = "homeView";
+
+    // Remember where the customer came from before
+    // opening Account Settings.
+    let settingsReturnView = "homeView";
+    let settingsReturnTitle = "AI Home";
+    let settingsReturnActiveKey = "home";
+
+    let currentActiveKey = "home";
 
     // ========================================================
     // 4. WORLDWIDE CUSTOMER SETTINGS
@@ -116,6 +145,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             return Intl.DateTimeFormat()
                 .resolvedOptions()
                 .timeZone || "UTC";
+
         } catch (error) {
             console.warn(
                 "CREOVA AI: Could not detect timezone.",
@@ -129,6 +159,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     function getCustomerLocale() {
         try {
             return navigator.language || "en";
+
         } catch (error) {
             console.warn(
                 "CREOVA AI: Could not detect browser language.",
@@ -242,11 +273,19 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         button.disabled = loading;
 
-        if (loading) {
-            button.textContent = "Please wait...";
-        } else {
-            button.textContent = originalText;
-        }
+        button.textContent = loading
+            ? "Please wait..."
+            : originalText;
+    }
+
+    function setStatus(element, message, isError = false) {
+        if (!element) return;
+
+        element.textContent = message;
+
+        element.style.color = isError
+            ? "#ef4444"
+            : "#16a34a";
     }
 
     // ========================================================
@@ -262,12 +301,15 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             if (error) {
                 console.error("Authentication error:", error);
+
                 window.location.replace(LOGIN_PAGE);
+
                 return false;
             }
 
             if (!data.session) {
                 window.location.replace(LOGIN_PAGE);
+
                 return false;
             }
 
@@ -276,7 +318,10 @@ document.addEventListener("DOMContentLoaded", async () => {
             return true;
 
         } catch (error) {
-            console.error("Session initialization failed:", error);
+            console.error(
+                "Session initialization failed:",
+                error
+            );
 
             window.location.replace(LOGIN_PAGE);
 
@@ -301,7 +346,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         } catch (error) {
             console.error("Logout error:", error);
 
-            notify("Unable to log out right now. Please try again.");
+            notify(
+                "Unable to log out right now. Please try again."
+            );
         }
     }
 
@@ -309,8 +356,29 @@ document.addEventListener("DOMContentLoaded", async () => {
     // 7. USER PROFILE
     // ========================================================
 
+    function getUserDisplayName() {
+        return (
+            currentUser?.user_metadata?.full_name ||
+            currentUser?.email?.split("@")[0] ||
+            "User"
+        );
+    }
+
+    function updateProfileAvatar(name) {
+        if (!elements.profileAvatar) return;
+
+        const cleanName = String(name || "User").trim();
+
+        elements.profileAvatar.textContent =
+            cleanName.charAt(0).toUpperCase() || "U";
+
+        elements.profileAvatar.title = cleanName;
+    }
+
     async function loadUserProfile() {
         if (!currentUser) return;
+
+        let fullName = getUserDisplayName();
 
         try {
             const { data, error } = await supabaseClient
@@ -320,45 +388,278 @@ document.addEventListener("DOMContentLoaded", async () => {
                 .maybeSingle();
 
             if (error) {
-                console.warn("Profile loading issue:", error.message);
-            }
+                console.warn(
+                    "Profile loading issue:",
+                    error.message
+                );
 
-            const name =
-                data?.full_name ||
-                currentUser.user_metadata?.full_name ||
-                currentUser.email?.split("@")[0] ||
-                "User";
-
-            if (elements.profileAvatar) {
-                elements.profileAvatar.textContent =
-                    name.trim().charAt(0).toUpperCase() || "U";
-
-                elements.profileAvatar.title = name;
+            } else if (data?.full_name) {
+                fullName = data.full_name;
             }
 
         } catch (error) {
-            console.error("Profile error:", error);
+            console.error("Profile loading error:", error);
+        }
+
+        updateProfileAvatar(fullName);
+
+        // Populate Account Settings.
+        setText(
+            elements.accountCustomerId,
+            currentUser.id
+        );
+
+        if (elements.accountCustomerId) {
+            elements.accountCustomerId.value =
+                currentUser.id || "";
+        }
+
+        if (elements.accountEmail) {
+            elements.accountEmail.value =
+                currentUser.email || "";
+        }
+
+        if (elements.accountFullName) {
+            elements.accountFullName.value =
+                fullName === "User" ? "" : fullName;
         }
     }
 
     // ========================================================
-    // 8. CUSTOMER WALLET
+    // 8. SAVE PROFILE CHANGES
+    // ========================================================
+
+    async function saveProfileChanges() {
+        if (!currentUser) {
+            notify("Please sign in again.");
+            return;
+        }
+
+        const fullName = elements.accountFullName
+            ?.value
+            .trim();
+
+        if (!fullName) {
+            setStatus(
+                elements.profileStatus,
+                "Please enter your full name.",
+                true
+            );
+
+            return;
+        }
+
+        const button = elements.saveProfileButton;
+
+        setLoading(
+            button,
+            true,
+            "Save Profile Changes"
+        );
+
+        setStatus(
+            elements.profileStatus,
+            "Saving your profile..."
+        );
+
+        try {
+            // Save the customer's name in the profiles table.
+            const { error: profileError } = await supabaseClient
+                .from("profiles")
+                .upsert(
+                    {
+                        id: currentUser.id,
+                        full_name: fullName
+                    },
+                    {
+                        onConflict: "id"
+                    }
+                );
+
+            if (profileError) {
+                throw profileError;
+            }
+
+            // Also update Supabase authentication metadata.
+            const { error: metadataError } =
+                await supabaseClient.auth.updateUser({
+                    data: {
+                        full_name: fullName
+                    }
+                });
+
+            if (metadataError) {
+                console.warn(
+                    "Profile metadata update warning:",
+                    metadataError.message
+                );
+            }
+
+            updateProfileAvatar(fullName);
+
+            setStatus(
+                elements.profileStatus,
+                "Your profile has been updated successfully."
+            );
+
+        } catch (error) {
+            console.error("Profile update error:", error);
+
+            setStatus(
+                elements.profileStatus,
+                error.message ||
+                "Unable to save your profile. Please try again.",
+                true
+            );
+
+        } finally {
+            setLoading(
+                button,
+                false,
+                "Save Profile Changes"
+            );
+        }
+    }
+
+    elements.saveProfileButton?.addEventListener(
+        "click",
+        saveProfileChanges
+    );
+
+    // ========================================================
+    // 9. UPDATE ACCOUNT PASSWORD
+    // ========================================================
+
+    async function changeAccountPassword() {
+        if (!currentUser) {
+            notify("Please sign in again.");
+            return;
+        }
+
+        const newPassword =
+            elements.newAccountPassword?.value || "";
+
+        const confirmPassword =
+            elements.confirmAccountPassword?.value || "";
+
+        if (!newPassword || !confirmPassword) {
+            setStatus(
+                elements.passwordStatus,
+                "Please complete both password fields.",
+                true
+            );
+
+            return;
+        }
+
+        if (newPassword.length < 8) {
+            setStatus(
+                elements.passwordStatus,
+                "Your new password must contain at least 8 characters.",
+                true
+            );
+
+            return;
+        }
+
+        if (newPassword !== confirmPassword) {
+            setStatus(
+                elements.passwordStatus,
+                "The passwords do not match.",
+                true
+            );
+
+            return;
+        }
+
+        const button = elements.changePasswordButton;
+
+        setLoading(
+            button,
+            true,
+            "Update Password"
+        );
+
+        setStatus(
+            elements.passwordStatus,
+            "Updating your password..."
+        );
+
+        try {
+            const { error } =
+                await supabaseClient.auth.updateUser({
+                    password: newPassword
+                });
+
+            if (error) {
+                throw error;
+            }
+
+            if (elements.newAccountPassword) {
+                elements.newAccountPassword.value = "";
+            }
+
+            if (elements.confirmAccountPassword) {
+                elements.confirmAccountPassword.value = "";
+            }
+
+            setStatus(
+                elements.passwordStatus,
+                "Your password has been updated successfully."
+            );
+
+        } catch (error) {
+            console.error("Password update error:", error);
+
+            setStatus(
+                elements.passwordStatus,
+                error.message ||
+                "Unable to update your password. Please try again.",
+                true
+            );
+
+        } finally {
+            setLoading(
+                button,
+                false,
+                "Update Password"
+            );
+        }
+    }
+
+    elements.changePasswordButton?.addEventListener(
+        "click",
+        changeAccountPassword
+    );
+
+    // ========================================================
+    // 10. CUSTOMER WALLET
     // ========================================================
 
     function displayWalletBalance(balance) {
         currentWalletBalance = Number(balance || 0);
 
-        const formatted = formatCredits(currentWalletBalance);
+        const formatted = formatCredits(
+            currentWalletBalance
+        );
 
         setText(elements.walletBalance, formatted);
-        setText(elements.walletPageBalance, formatted);
+
+        setText(
+            elements.walletPageBalance,
+            formatted
+        );
     }
 
     async function loadWalletBalance() {
         if (!currentUser) return;
 
         setText(elements.walletBalance, "Loading...");
-        setText(elements.walletPageBalance, "Loading...");
+
+        setText(
+            elements.walletPageBalance,
+            "Loading..."
+        );
 
         try {
             const { data, error } = await supabaseClient
@@ -374,15 +675,25 @@ document.addEventListener("DOMContentLoaded", async () => {
             displayWalletBalance(data?.balance ?? 0);
 
         } catch (error) {
-            console.error("Wallet loading error:", error);
+            console.error(
+                "Wallet loading error:",
+                error
+            );
 
-            setText(elements.walletBalance, "Unavailable");
-            setText(elements.walletPageBalance, "Unavailable");
+            setText(
+                elements.walletBalance,
+                "Unavailable"
+            );
+
+            setText(
+                elements.walletPageBalance,
+                "Unavailable"
+            );
         }
     }
 
     // ========================================================
-    // 9. WALLET TRANSACTION HISTORY
+    // 11. WALLET TRANSACTION HISTORY
     // ========================================================
 
     async function loadWalletTransactions() {
@@ -406,7 +717,9 @@ document.addEventListener("DOMContentLoaded", async () => {
                     created_at
                 `)
                 .eq("user_id", currentUser.id)
-                .order("created_at", { ascending: false })
+                .order("created_at", {
+                    ascending: false
+                })
                 .limit(50);
 
             if (error) {
@@ -423,14 +736,18 @@ document.addEventListener("DOMContentLoaded", async () => {
             elements.walletTransactions.innerHTML = "";
 
             const list = document.createElement("div");
+
             list.className = "transaction-list";
 
             data.forEach(transaction => {
                 const row = document.createElement("div");
+
                 row.className = "transaction-row";
 
                 const description = document.createElement("div");
-                description.className = "transaction-description";
+
+                description.className =
+                    "transaction-description";
 
                 const title = document.createElement("strong");
 
@@ -440,14 +757,22 @@ document.addEventListener("DOMContentLoaded", async () => {
                     "Credit transaction";
 
                 const date = document.createElement("small");
-                date.textContent = formatDate(transaction.created_at);
+
+                date.textContent = formatDate(
+                    transaction.created_at
+                );
 
                 description.append(title, date);
 
-                const amountContainer = document.createElement("div");
-                amountContainer.className = "transaction-amount";
+                const amountContainer =
+                    document.createElement("div");
 
-                const amount = Number(transaction.amount || 0);
+                amountContainer.className =
+                    "transaction-amount";
+
+                const amount = Number(
+                    transaction.amount || 0
+                );
 
                 const type = String(
                     transaction.transaction_type || ""
@@ -459,22 +784,30 @@ document.addEventListener("DOMContentLoaded", async () => {
                     type.includes("credit") ||
                     type.includes("deposit");
 
-                const amountText = document.createElement("strong");
+                const amountText =
+                    document.createElement("strong");
 
                 amountText.textContent =
                     (isCredit ? "+" : "−") +
                     formatCredits(Math.abs(amount)) +
                     " credits";
 
-                const balance = document.createElement("small");
+                const balance =
+                    document.createElement("small");
 
                 balance.textContent =
                     "Balance: " +
                     formatCredits(transaction.balance_after);
 
-                amountContainer.append(amountText, balance);
+                amountContainer.append(
+                    amountText,
+                    balance
+                );
 
-                row.append(description, amountContainer);
+                row.append(
+                    description,
+                    amountContainer
+                );
 
                 list.appendChild(row);
             });
@@ -482,12 +815,77 @@ document.addEventListener("DOMContentLoaded", async () => {
             elements.walletTransactions.appendChild(list);
 
         } catch (error) {
-            console.error("Transaction history error:", error);
+            console.error(
+                "Transaction history error:",
+                error
+            );
 
             elements.walletTransactions.textContent =
                 "Unable to load transaction history. Please try again.";
         }
     }
+
+    // ========================================================
+    // 12. BUY CREDITS — WALLET PURCHASE NAVIGATION
+    // ========================================================
+
+    function openCreditPackages() {
+        // Customers select a credit package on the pricing page.
+        // Actual payment confirmation and credit allocation
+        // must be handled securely by the payment backend.
+
+        window.location.href = PRICING_PAGE;
+    }
+
+    function createWalletPurchaseButton() {
+        if (!elements.walletView) return;
+
+        // Do not create another button if one already exists.
+        if ($("buyCreditsButton")) {
+            return;
+        }
+
+        const walletCard =
+            elements.walletPageBalance?.closest(".wallet-card");
+
+        if (!walletCard) {
+            console.warn(
+                "CREOVA AI: Wallet card not found. " +
+                "Buy Credits button was not inserted."
+            );
+
+            return;
+        }
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.id = "buyCreditsButton";
+        button.className = "send-button";
+
+        button.textContent = "＋ Buy Credits";
+
+        button.title = "Purchase more CREOVA AI credits";
+
+        button.addEventListener(
+            "click",
+            openCreditPackages
+        );
+
+        // Place the purchase button before the refresh button.
+        if (elements.refreshWallet) {
+            walletCard.insertBefore(
+                button,
+                elements.refreshWallet
+            );
+        } else {
+            walletCard.appendChild(button);
+        }
+    }
+
+    // ========================================================
+    // 13. REFRESH WALLET
+    // ========================================================
 
     async function refreshWalletData() {
         const button = elements.refreshWallet;
@@ -502,6 +900,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 loadWalletBalance(),
                 loadWalletTransactions()
             ]);
+
         } finally {
             if (button) {
                 button.disabled = false;
@@ -511,7 +910,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     // ========================================================
-    // 10. ALL 23 SPECIALIST STUDIOS
+    // 14. ALL 23 SPECIALIST STUDIOS
     // ========================================================
 
     const studioInformation = {
@@ -678,19 +1077,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     };
 
     // ========================================================
-    // 11. WORKSPACE NAVIGATION
+    // 15. WORKSPACE NAVIGATION
     // ========================================================
-
-    const viewMap = {
-        home: "homeView",
-        assistant: "chatView",
-        about: "aboutView",
-        settings: "settingsView",
-        wallet: "walletView"
-    };
 
     function closeMobileSidebar() {
         elements.sidebar?.classList.remove("open");
+
         elements.mobileOverlay?.classList.remove("active");
     }
 
@@ -711,7 +1103,11 @@ document.addEventListener("DOMContentLoaded", async () => {
         const selectedView = $(viewId);
 
         if (!selectedView) {
-            console.warn("CREOVA AI: View not found:", viewId);
+            console.warn(
+                "CREOVA AI: View not found:",
+                viewId
+            );
+
             return;
         }
 
@@ -719,12 +1115,18 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         currentView = viewId;
 
-        setText(elements.breadcrumbTitle, title);
+        currentActiveKey = activeKey;
+
+        setText(
+            elements.breadcrumbTitle,
+            title
+        );
 
         document.querySelectorAll("[data-view]").forEach(button => {
             button.classList.toggle(
                 "active",
-                Boolean(activeKey) && button.dataset.view === activeKey
+                Boolean(activeKey) &&
+                button.dataset.view === activeKey
             );
         });
 
@@ -738,11 +1140,26 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         if (!studio) return;
 
-        setText(elements.studioPageTitle, studio.title);
-        setText(elements.studioPageDescription, studio.description);
-        setText(elements.studioPageIcon, studio.icon);
+        setText(
+            elements.studioPageTitle,
+            studio.title
+        );
 
-        showView("studioView", studio.title, studioKey);
+        setText(
+            elements.studioPageDescription,
+            studio.description
+        );
+
+        setText(
+            elements.studioPageIcon,
+            studio.icon
+        );
+
+        showView(
+            "studioView",
+            studio.title,
+            studioKey
+        );
     }
 
     function navigate(viewKey) {
@@ -752,28 +1169,64 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
 
         if (viewKey === "home") {
-            showView("homeView", "AI Home", "home");
+            showView(
+                "homeView",
+                "AI Home",
+                "home"
+            );
+
             return;
         }
 
         if (viewKey === "assistant") {
-            showView("chatView", "AI Assistant", "assistant");
+            showView(
+                "chatView",
+                "AI Assistant",
+                "assistant"
+            );
+
             return;
         }
 
         if (viewKey === "about" && elements.aboutView) {
-            showView("aboutView", "About CREOVA AI", "about");
+            showView(
+                "aboutView",
+                "About CREOVA AI",
+                "about"
+            );
+
             return;
         }
 
         if (viewKey === "settings") {
-            showView("settingsView", "Account Settings");
+            // Remember the previous page so Back works correctly.
+            if (currentView !== "settingsView") {
+                settingsReturnView = currentView;
+
+                settingsReturnTitle =
+                    elements.breadcrumbTitle?.textContent ||
+                    "AI Home";
+
+                settingsReturnActiveKey = currentActiveKey;
+            }
+
+            showView(
+                "settingsView",
+                "Account Settings"
+            );
+
             return;
         }
 
         if (viewKey === "wallet") {
-            showView("walletView", "My Wallet");
+            showView(
+                "walletView",
+                "My Wallet"
+            );
+
             refreshWalletData();
+
+            return;
         }
     }
 
@@ -788,7 +1241,26 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 
     // ========================================================
-    // 12. WALLET NAVIGATION
+    // 16. ACCOUNT SETTINGS BACK BUTTON
+    // ========================================================
+
+    elements.settingsBack?.addEventListener("click", () => {
+        const previousView = $(settingsReturnView);
+
+        if (previousView) {
+            showView(
+                settingsReturnView,
+                settingsReturnTitle,
+                settingsReturnActiveKey
+            );
+
+        } else {
+            navigate("home");
+        }
+    });
+
+    // ========================================================
+    // 17. WALLET NAVIGATION
     // ========================================================
 
     elements.walletButton?.addEventListener("click", () => {
@@ -799,22 +1271,25 @@ document.addEventListener("DOMContentLoaded", async () => {
         navigate("wallet");
     });
 
+    elements.settingsWalletButton?.addEventListener(
+        "click",
+        () => {
+            navigate("wallet");
+        }
+    );
+
     elements.refreshWallet?.addEventListener(
         "click",
         refreshWalletData
     );
 
     // ========================================================
-    // 13. SETTINGS AND CREDIT PACKAGES
+    // 18. SETTINGS AND CREDIT PACKAGES
     // ========================================================
 
     elements.settingsButton?.addEventListener("click", () => {
         navigate("settings");
     });
-
-    function openCreditPackages() {
-        window.location.href = PRICING_PAGE;
-    }
 
     elements.upgradeButton?.addEventListener(
         "click",
@@ -827,17 +1302,26 @@ document.addEventListener("DOMContentLoaded", async () => {
     );
 
     // ========================================================
-    // 14. LOGOUT
+    // 19. LOGOUT BUTTONS
     // ========================================================
 
-    elements.logoutButton?.addEventListener("click", logout);
+    elements.logoutButton?.addEventListener(
+        "click",
+        logout
+    );
+
+    elements.settingsLogoutButton?.addEventListener(
+        "click",
+        logout
+    );
 
     // ========================================================
-    // 15. MOBILE SIDEBAR
+    // 20. MOBILE SIDEBAR
     // ========================================================
 
     elements.menuButton?.addEventListener("click", () => {
         elements.sidebar?.classList.add("open");
+
         elements.mobileOverlay?.classList.add("active");
     });
 
@@ -852,11 +1336,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     );
 
     // ========================================================
-    // 16. LIVE SOURCE VALIDATION AND DISPLAY
+    // 21. LIVE SOURCE VALIDATION AND DISPLAY
     // ========================================================
 
     function getSafeSourceUrl(value) {
-        if (typeof value !== "string" || !value.trim()) {
+        if (
+            typeof value !== "string" ||
+            !value.trim()
+        ) {
             return null;
         }
 
@@ -884,7 +1371,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         return sources
             .map(source => {
-                if (!source || typeof source !== "object") {
+                if (
+                    !source ||
+                    typeof source !== "object"
+                ) {
                     return null;
                 }
 
@@ -927,28 +1417,42 @@ document.addEventListener("DOMContentLoaded", async () => {
             return;
         }
 
-        const sourceContainer = document.createElement("div");
+        const sourceContainer =
+            document.createElement("div");
+
         sourceContainer.className = "creova-sources";
 
-        const heading = document.createElement("strong");
+        const heading =
+            document.createElement("strong");
+
         heading.className = "creova-sources-heading";
+
         heading.textContent = "Sources";
 
         sourceContainer.appendChild(heading);
 
-        const sourceList = document.createElement("div");
+        const sourceList =
+            document.createElement("div");
+
         sourceList.className = "creova-source-list";
 
         safeSources.forEach((source, index) => {
-            const sourceItem = document.createElement("div");
+            const sourceItem =
+                document.createElement("div");
+
             sourceItem.className = "creova-source-item";
 
-            const sourceLink = document.createElement("a");
+            const sourceLink =
+                document.createElement("a");
 
             sourceLink.className = "creova-source-link";
+
             sourceLink.href = source.url;
+
             sourceLink.target = "_blank";
+
             sourceLink.rel = "noopener noreferrer";
+
             sourceLink.textContent =
                 `${index + 1}. ${source.title}`;
 
@@ -964,24 +1468,32 @@ document.addEventListener("DOMContentLoaded", async () => {
             }
 
             try {
-                sourceDetails.push(new URL(source.url).hostname);
+                sourceDetails.push(
+                    new URL(source.url).hostname
+                );
+
             } catch (error) {
                 // The URL has already been validated.
             }
 
             if (sourceDetails.length) {
-                const metadata = document.createElement("small");
+                const metadata =
+                    document.createElement("small");
 
                 metadata.className = "creova-source-date";
-                metadata.textContent = sourceDetails.join(" · ");
+
+                metadata.textContent =
+                    sourceDetails.join(" · ");
 
                 sourceItem.appendChild(metadata);
             }
 
             if (source.snippet) {
-                const snippet = document.createElement("p");
+                const snippet =
+                    document.createElement("p");
 
                 snippet.className = "creova-source-snippet";
+
                 snippet.textContent = source.snippet;
 
                 sourceItem.appendChild(snippet);
@@ -991,11 +1503,12 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
 
         sourceContainer.appendChild(sourceList);
+
         message.appendChild(sourceContainer);
     }
 
     // ========================================================
-    // 17. CHAT MESSAGE DISPLAY
+    // 22. CHAT MESSAGE DISPLAY
     // ========================================================
 
     function addMessage(text, sender, sources = []) {
@@ -1014,8 +1527,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         message.appendChild(paragraph);
 
-        // Only assistant messages can display source links.
-        if (sender !== "user" && Array.isArray(sources)) {
+        if (
+            sender !== "user" &&
+            Array.isArray(sources)
+        ) {
             addSourceLinks(message, sources);
         }
 
@@ -1036,7 +1551,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         const paragraph = document.createElement("p");
 
-        paragraph.textContent = "CREOVA AI is thinking...";
+        paragraph.textContent =
+            "CREOVA AI is thinking...";
 
         message.appendChild(paragraph);
 
@@ -1049,7 +1565,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     // ========================================================
-    // 18. EDGE FUNCTION ERROR HANDLING
+    // 23. EDGE FUNCTION ERROR HANDLING
     // ========================================================
 
     async function getFunctionError(error, data) {
@@ -1066,11 +1582,20 @@ document.addEventListener("DOMContentLoaded", async () => {
                 if (response.json) {
                     const body = await response.json();
 
-                    if (body?.error) return body.error;
-                    if (body?.message) return body.message;
+                    if (body?.error) {
+                        return body.error;
+                    }
+
+                    if (body?.message) {
+                        return body.message;
+                    }
                 }
+
             } catch (parseError) {
-                console.warn("Could not parse AI error:", parseError);
+                console.warn(
+                    "Could not parse AI error:",
+                    parseError
+                );
             }
         }
 
@@ -1079,7 +1604,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     // ========================================================
-    // 19. GENERAL AI — FREE CONVERSATION
+    // 24. GENERAL AI — FREE CONVERSATION
     // ========================================================
 
     async function sendMessage(text) {
@@ -1089,7 +1614,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         if (!currentUser) {
             notify("Please sign in again to continue.");
+
             window.location.replace(LOGIN_PAGE);
+
             return;
         }
 
@@ -1129,8 +1656,8 @@ document.addEventListener("DOMContentLoaded", async () => {
                         body: {
                             messages: conversation,
 
-                            // Worldwide awareness information.
                             timezone: timeContext.timezone,
+
                             locale: timeContext.locale
                         }
                     }
@@ -1141,7 +1668,9 @@ document.addEventListener("DOMContentLoaded", async () => {
             }
 
             if (error) {
-                const message = await getFunctionError(error, data);
+                const message =
+                    await getFunctionError(error, data);
+
                 throw new Error(message);
             }
 
@@ -1149,7 +1678,10 @@ document.addEventListener("DOMContentLoaded", async () => {
                 throw new Error(data.error);
             }
 
-            if (!data?.success || typeof data.answer !== "string") {
+            if (
+                !data?.success ||
+                typeof data.answer !== "string"
+            ) {
                 throw new Error(
                     "CREOVA AI could not produce a response. Please try again."
                 );
@@ -1157,8 +1689,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             const answer = data.answer;
 
-            // Backend-provided live search sources.
-            // Invalid or unsafe URLs are filtered before display.
             const sources = normalizeSources(data.sources);
 
             conversation.push({
@@ -1166,21 +1696,27 @@ document.addEventListener("DOMContentLoaded", async () => {
                 content: answer
             });
 
-            addMessage(answer, "assistant", sources);
+            addMessage(
+                answer,
+                "assistant",
+                sources
+            );
 
-            // General AI must not deduct credits.
-            // Wallet refresh is only for displaying the current balance.
+            // General AI never deducts credits.
+            // Refresh only displays the existing wallet balance.
 
             loadWalletBalance();
 
         } catch (error) {
-            console.error("CREOVA AI request failed:", error);
+            console.error(
+                "CREOVA AI request failed:",
+                error
+            );
 
             if (thinkingMessage) {
                 thinkingMessage.remove();
             }
 
-            // Remove the failed user request from API history.
             conversation.pop();
 
             addMessage(
@@ -1206,7 +1742,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     // ========================================================
-    // 20. CHAT SEND BUTTON
+    // 25. CHAT SEND BUTTON
     // ========================================================
 
     elements.chatSend?.addEventListener("click", async () => {
@@ -1220,7 +1756,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 
     // ========================================================
-    // 21. HOME SEND BUTTON
+    // 26. HOME SEND BUTTON
     // ========================================================
 
     elements.homeSend?.addEventListener("click", async () => {
@@ -1236,7 +1772,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 
     // ========================================================
-    // 22. ENTER KEY TO SEND
+    // 27. ENTER KEY TO SEND
     // ========================================================
 
     function setupEnterToSend(textarea, button) {
@@ -1249,21 +1785,32 @@ document.addEventListener("DOMContentLoaded", async () => {
                 !event.isComposing
             ) {
                 event.preventDefault();
+
                 button.click();
             }
         });
     }
 
-    setupEnterToSend(elements.chatPrompt, elements.chatSend);
-    setupEnterToSend(elements.homePrompt, elements.homeSend);
+    setupEnterToSend(
+        elements.chatPrompt,
+        elements.chatSend
+    );
+
+    setupEnterToSend(
+        elements.homePrompt,
+        elements.homeSend
+    );
 
     // ========================================================
-    // 23. NEW CHAT
+    // 28. NEW CHAT
     // ========================================================
 
     elements.newChat?.addEventListener("click", () => {
         if (isSending) {
-            notify("Please wait for the current response to finish.");
+            notify(
+                "Please wait for the current response to finish."
+            );
+
             return;
         }
 
@@ -1287,7 +1834,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 
     // ========================================================
-    // 24. QUICK PROMPT SUGGESTIONS
+    // 29. QUICK PROMPT SUGGESTIONS
     // ========================================================
 
     document.querySelectorAll(".suggestion").forEach(button => {
@@ -1303,7 +1850,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 
     // ========================================================
-    // 25. FILE ATTACHMENT DISPLAY
+    // 30. FILE ATTACHMENT DISPLAY
     // ========================================================
 
     function setupFileInput(input, display) {
@@ -1312,7 +1859,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         input.addEventListener("change", () => {
             const file = input.files?.[0];
 
-            display.textContent = file ? file.name : "";
+            display.textContent =
+                file ? file.name : "";
         });
     }
 
@@ -1331,7 +1879,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     // Do not silently pretend file analysis is available.
 
     // ========================================================
-    // 26. VOICE INPUT — WORLDWIDE BROWSER LANGUAGE
+    // 31. VOICE INPUT — WORLDWIDE BROWSER LANGUAGE
     // ========================================================
 
     function setupVoiceInput(button, textarea) {
@@ -1354,19 +1902,23 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         const recognition = new SpeechRecognition();
 
-        // Use the customer's browser language instead of
-        // forcing every customer to use Nigerian English.
         recognition.lang = CUSTOMER_LOCALE;
 
         recognition.continuous = false;
+
         recognition.interimResults = false;
 
         button.addEventListener("click", () => {
             try {
                 recognition.start();
+
                 button.classList.add("listening");
+
             } catch (error) {
-                console.warn("Voice recognition:", error);
+                console.warn(
+                    "Voice recognition:",
+                    error
+                );
             }
         });
 
@@ -1380,7 +1932,11 @@ document.addEventListener("DOMContentLoaded", async () => {
         };
 
         recognition.onerror = event => {
-            console.error("Voice input error:", event.error);
+            console.error(
+                "Voice input error:",
+                event.error
+            );
+
             button.classList.remove("listening");
         };
 
@@ -1389,27 +1945,44 @@ document.addEventListener("DOMContentLoaded", async () => {
         };
     }
 
-    setupVoiceInput(elements.homeVoice, elements.homePrompt);
-    setupVoiceInput(elements.chatVoice, elements.chatPrompt);
+    setupVoiceInput(
+        elements.homeVoice,
+        elements.homePrompt
+    );
+
+    setupVoiceInput(
+        elements.chatVoice,
+        elements.chatPrompt
+    );
 
     // ========================================================
-    // 27. AUTHENTICATION STATE CHANGES
+    // 32. AUTHENTICATION STATE CHANGES
     // ========================================================
 
-    supabaseClient.auth.onAuthStateChange((event, session) => {
-        if (event === "SIGNED_OUT" || !session) {
-            window.location.replace(LOGIN_PAGE);
+    supabaseClient.auth.onAuthStateChange(
+        (event, session) => {
+            if (
+                event === "SIGNED_OUT" ||
+                !session
+            ) {
+                window.location.replace(LOGIN_PAGE);
+            }
         }
-    });
+    );
 
     // ========================================================
-    // 28. INITIALIZE WORKSPACE
+    // 33. INITIALIZE WORKSPACE
     // ========================================================
 
-    const authenticated = await initializeAuthentication();
+    const authenticated =
+        await initializeAuthentication();
 
     if (!authenticated) return;
 
+    // Create the wallet purchase button.
+    createWalletPurchaseButton();
+
+    // Load the customer's account and wallet information.
     await Promise.all([
         loadUserProfile(),
         loadWalletBalance(),
@@ -1435,6 +2008,14 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     console.log(
         "Live source citation display initialized."
+    );
+
+    console.log(
+        "Account Settings initialized."
+    );
+
+    console.log(
+        "Wallet and Buy Credits navigation initialized."
     );
 
 });
