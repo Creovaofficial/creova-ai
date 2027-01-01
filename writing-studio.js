@@ -148,9 +148,44 @@ document.addEventListener("DOMContentLoaded", () => {
       opacity: .9;
     }
 
-    #writingStudio .ws-primary:disabled {
+    #writingStudio .ws-primary:disabled,
+    #writingStudio .ws-secondary:disabled,
+    #writingStudio .ws-close:disabled {
       opacity: .6;
       cursor: not-allowed;
+    }
+
+    #writingStudio .ws-result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    #writingStudio .ws-result-header h3 {
+      margin: 0;
+    }
+
+    #writingStudio .ws-close {
+      flex: 0 0 auto;
+      width: 42px;
+      height: 42px;
+      border: none;
+      border-radius: 50%;
+      background: #eee9ff;
+      color: #7455e8;
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #writingStudio .ws-close:hover {
+      background: #7455e8;
+      color: white;
     }
 
     #writingStudio .ws-secondary {
@@ -182,13 +217,47 @@ document.addEventListener("DOMContentLoaded", () => {
       color: #ff8585;
     }
 
+    #writingStudio .ws-loading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #writingStudio .ws-spinner {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(149,120,255,.25);
+      border-top-color: #a78bfa;
+      border-radius: 50%;
+      animation: ws-spin .8s linear infinite;
+      flex: 0 0 auto;
+    }
+
+    @keyframes ws-spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
     #writingStudio .ws-result {
       min-height: 300px;
       margin-top: 15px;
     }
 
     #writingStudio .ws-hidden {
-      display: none;
+      display: none !important;
+    }
+
+    #writingStudio .ws-toast {
+      display: inline-block;
+      margin: 8px 0 0;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: rgba(72,213,151,.12);
+      border: 1px solid rgba(72,213,151,.35);
+      color: #48d597;
+      font-size: 13px;
     }
 
     #writingStudio .ws-credit-note {
@@ -204,6 +273,7 @@ document.addEventListener("DOMContentLoaded", () => {
     @media(max-width:650px) {
       #writingStudio .ws-grid {
         grid-template-columns: 1fr;
+        gap: 0;
       }
 
       #writingStudio .ws-card {
@@ -220,6 +290,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
       #writingStudio .ws-primary {
         width: 100%;
+      }
+
+      #writingStudio .ws-secondary {
+        margin: 5px 5px 5px 0;
+        padding: 10px 12px;
+      }
+
+      #writingStudio .ws-result {
+        min-height: 240px;
+      }
+    }
+
+    @media(prefers-reduced-motion: reduce) {
+      #writingStudio .ws-spinner {
+        animation: none;
       }
     }
   `;
@@ -335,6 +420,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <div
           class="ws-status"
           id="wsStatus"
+          role="status"
           aria-live="polite"
         ></div>
 
@@ -345,7 +431,19 @@ document.addEventListener("DOMContentLoaded", () => {
         id="wsResultPanel"
       >
 
-        <h3>Your Writing Result</h3>
+        <div class="ws-result-header">
+          <h3>Your Writing Result</h3>
+
+          <button
+            type="button"
+            class="ws-close"
+            id="wsCloseResult"
+            aria-label="Close writing result"
+            title="Close result"
+          >
+            ×
+          </button>
+        </div>
 
         <p class="ws-muted">
           Your generated content is ready.
@@ -356,6 +454,7 @@ document.addEventListener("DOMContentLoaded", () => {
           id="wsResult"
           class="ws-result"
           spellcheck="true"
+          aria-label="Your generated writing"
         ></textarea>
 
         <div style="margin-top:15px">
@@ -375,6 +474,23 @@ document.addEventListener("DOMContentLoaded", () => {
           >
             Regenerate
           </button>
+
+          <button
+            type="button"
+            class="ws-secondary"
+            id="wsNewWriting"
+          >
+            + New Writing
+          </button>
+
+          <div
+            id="wsCopyToast"
+            class="ws-toast ws-hidden"
+            role="status"
+            aria-live="polite"
+          >
+            ✓ Your writing has been copied successfully!
+          </div>
 
         </div>
 
@@ -396,9 +512,15 @@ document.addEventListener("DOMContentLoaded", () => {
   const status = get("wsStatus");
   const resultPanel = get("wsResultPanel");
   const result = get("wsResult");
+  const copyButton = get("wsCopy");
+  const regenerateButton = get("wsRegenerate");
+  const newWritingButton = get("wsNewWriting");
+  const closeResultButton = get("wsCloseResult");
+  const copyToast = get("wsCopyToast");
 
   let busy = false;
   let lastRequest = null;
+  let copyToastTimer = null;
 
   function setStatus(message, type = "") {
     status.className = "ws-status";
@@ -408,6 +530,15 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     status.textContent = message;
+  }
+
+  function setLoadingStatus() {
+    status.className = "ws-status ws-loading";
+
+    status.innerHTML =
+      '<span class="ws-spinner" aria-hidden="true"></span>' +
+      '<span><strong>CREOVA AI is writing...</strong><br>' +
+      'CREOVA AI is preparing your writing. Please wait...</span>';
   }
 
   function requestId() {
@@ -420,6 +551,22 @@ document.addEventListener("DOMContentLoaded", () => {
       "-" +
       Math.random().toString(36).slice(2)
     );
+  }
+
+  function showCopyToast(message) {
+    copyToast.textContent = message;
+    copyToast.classList.remove("ws-hidden");
+
+    window.clearTimeout(copyToastTimer);
+
+    copyToastTimer = window.setTimeout(() => {
+      copyToast.classList.add("ws-hidden");
+    }, 3000);
+  }
+
+  function hideCopyToast() {
+    window.clearTimeout(copyToastTimer);
+    copyToast.classList.add("ws-hidden");
   }
 
   /* ================= ERROR HANDLING ================= */
@@ -472,7 +619,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function buildRequest() {
     const operation = get("wsTask").value;
-
     const instructions = get("wsInstructions").value.trim();
     const source = get("wsSource").value.trim();
 
@@ -490,23 +636,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     return {
       operation: operation,
-
       task: "general writing",
-
       instructions: instructions,
-
       prompt: instructions || source,
-
       text: source || instructions,
-
       source_text: source,
-
       tone: get("wsTone").value,
-
       length: get("wsLength").value,
-
       request_id: requestId(),
-
       confirm_paid_generation: false
     };
   }
@@ -561,13 +698,13 @@ document.addEventListener("DOMContentLoaded", () => {
     busy = true;
 
     generateButton.disabled = true;
+    regenerateButton.disabled = true;
+    newWritingButton.disabled = true;
+    closeResultButton.disabled = true;
 
-    generateButton.textContent =
-      "CREOVA AI is writing...";
+    generateButton.textContent = "CREOVA AI is writing...";
 
-    setStatus(
-      "CREOVA AI is preparing your writing. Please wait..."
-    );
+    setLoadingStatus();
 
     try {
       let data = await invokeWritingFunction(request);
@@ -575,9 +712,7 @@ document.addEventListener("DOMContentLoaded", () => {
       /* PAID GENERATION CONFIRMATION */
 
       if (data.payment_confirmation_required) {
-        const price = Number(
-          data.generation_price || 10
-        );
+        const price = Number(data.generation_price || 10);
 
         const accepted = window.confirm(
           "Your three free Writing Studio trials have been used. " +
@@ -598,6 +733,8 @@ document.addEventListener("DOMContentLoaded", () => {
           ...request,
           confirm_paid_generation: true
         };
+
+        setLoadingStatus();
 
         data = await invokeWritingFunction(request);
       }
@@ -623,6 +760,8 @@ document.addEventListener("DOMContentLoaded", () => {
         ...request,
         confirm_paid_generation: false
       };
+
+      hideCopyToast();
 
       /* USAGE MESSAGE */
 
@@ -667,8 +806,11 @@ document.addEventListener("DOMContentLoaded", () => {
         error
       );
 
+      const message = await getErrorMessage(error);
+
       setStatus(
-        await getErrorMessage(error),
+        message ||
+        "CREOVA AI could not complete your request. Your instructions are still here. Please try again.",
         "error"
       );
 
@@ -676,9 +818,11 @@ document.addEventListener("DOMContentLoaded", () => {
       busy = false;
 
       generateButton.disabled = false;
+      regenerateButton.disabled = false;
+      newWritingButton.disabled = false;
+      closeResultButton.disabled = false;
 
-      generateButton.textContent =
-        "✦ Generate Writing";
+      generateButton.textContent = "✦ Generate Writing";
     }
   }
 
@@ -689,37 +833,52 @@ document.addEventListener("DOMContentLoaded", () => {
     () => generateWriting(false)
   );
 
-  get("wsCopy").addEventListener(
+  /* COPY RESULT */
+
+  copyButton.addEventListener(
     "click",
     async () => {
-      if (!result.value.trim()) {
-        setStatus(
-          "There is no writing to copy."
-        );
+      const textToCopy = result.value;
+
+      if (!textToCopy.trim()) {
+        showCopyToast("There is no writing to copy yet.");
         return;
       }
 
       try {
-        await navigator.clipboard.writeText(
-          result.value
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(textToCopy);
+
+        } else {
+          result.focus();
+          result.select();
+
+          const copied = document.execCommand("copy");
+
+          if (!copied) {
+            throw new Error("Copy command was not successful.");
+          }
+
+          result.setSelectionRange(0, 0);
+        }
+
+        showCopyToast(
+          "✓ Your writing has been copied successfully!"
         );
 
-        setStatus(
-          "Your writing has been copied successfully!",
-          "success"
-        );
+      } catch (error) {
+        console.error("Writing copy failed:", error);
 
-      } catch (_) {
-        result.select();
-
-        setStatus(
-          "Select the text and press Ctrl + C to copy it."
+        showCopyToast(
+          "Copy was blocked. Select the writing and press Ctrl + C."
         );
       }
     }
   );
 
-  get("wsRegenerate").addEventListener(
+  /* REGENERATE */
+
+  regenerateButton.addEventListener(
     "click",
     () => {
       if (!lastRequest) {
@@ -738,5 +897,53 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
   );
+
+  /* CLOSE RESULT */
+
+  closeResultButton.addEventListener("click", () => {
+    if (busy) return;
+
+    resultPanel.classList.add("ws-hidden");
+
+    setStatus(
+      "Your result is closed. Your instructions are still saved in the form."
+    );
+
+    get("wsInstructions").scrollIntoView({
+      behavior: "smooth",
+      block: "center"
+    });
+
+    get("wsInstructions").focus();
+  });
+
+  /* START NEW WRITING */
+
+  newWritingButton.addEventListener("click", () => {
+    if (busy) return;
+
+    get("wsTask").value = "generate";
+    get("wsInstructions").value = "";
+    get("wsSource").value = "";
+    get("wsTone").value = "professional";
+    get("wsLength").value = "Medium";
+
+    result.value = "";
+
+    resultPanel.classList.add("ws-hidden");
+
+    lastRequest = null;
+
+    hideCopyToast();
+
+    setStatus("Ready for your next writing project.");
+
+    get("wsInstructions").scrollIntoView({
+      behavior: "smooth",
+      block: "center"
+    });
+
+    get("wsInstructions").focus();
+  });
 
 });
