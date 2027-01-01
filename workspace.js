@@ -1,6 +1,7 @@
 // ============================================================
 // CREOVA AI — COMPLETE WORKSPACE APPLICATION
-// Version 2.0
+// Version 2.1
+// Worldwide Awareness Update
 // Create Without Limits.
 // ============================================================
 
@@ -107,7 +108,59 @@ document.addEventListener("DOMContentLoaded", async () => {
     let currentView = "homeView";
 
     // ========================================================
-    // 4. GENERAL HELPERS
+    // 4. WORLDWIDE CUSTOMER SETTINGS
+    // ========================================================
+
+    function getCustomerTimezone() {
+        try {
+            return Intl.DateTimeFormat()
+                .resolvedOptions()
+                .timeZone || "UTC";
+        } catch (error) {
+            console.warn(
+                "CREOVA AI: Could not detect timezone.",
+                error
+            );
+
+            return "UTC";
+        }
+    }
+
+    function getCustomerLocale() {
+        try {
+            return navigator.language || "en";
+        } catch (error) {
+            console.warn(
+                "CREOVA AI: Could not detect browser language.",
+                error
+            );
+
+            return "en";
+        }
+    }
+
+    const CUSTOMER_TIMEZONE = getCustomerTimezone();
+    const CUSTOMER_LOCALE = getCustomerLocale();
+
+    function getCustomerTimeContext() {
+        return {
+            timezone: CUSTOMER_TIMEZONE,
+            locale: CUSTOMER_LOCALE
+        };
+    }
+
+    console.log(
+        "CREOVA AI customer timezone:",
+        CUSTOMER_TIMEZONE
+    );
+
+    console.log(
+        "CREOVA AI customer language:",
+        CUSTOMER_LOCALE
+    );
+
+    // ========================================================
+    // 5. GENERAL HELPERS
     // ========================================================
 
     function notify(message) {
@@ -131,13 +184,24 @@ document.addEventListener("DOMContentLoaded", async () => {
             return "Date unavailable";
         }
 
-        return date.toLocaleString("en-NG", {
-            year: "numeric",
-            month: "short",
-            day: "numeric",
-            hour: "2-digit",
-            minute: "2-digit"
-        });
+        try {
+            return new Intl.DateTimeFormat(CUSTOMER_LOCALE, {
+                timeZone: CUSTOMER_TIMEZONE,
+                year: "numeric",
+                month: "short",
+                day: "numeric",
+                hour: "2-digit",
+                minute: "2-digit"
+            }).format(date);
+
+        } catch (error) {
+            console.warn(
+                "CREOVA AI: Date formatting fallback.",
+                error
+            );
+
+            return date.toLocaleString();
+        }
     }
 
     function setText(element, value) {
@@ -159,7 +223,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     // ========================================================
-    // 5. AUTHENTICATION
+    // 6. AUTHENTICATION
     // ========================================================
 
     async function initializeAuthentication() {
@@ -215,7 +279,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     // ========================================================
-    // 6. USER PROFILE
+    // 7. USER PROFILE
     // ========================================================
 
     async function loadUserProfile() {
@@ -251,7 +315,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     // ========================================================
-    // 7. CUSTOMER WALLET
+    // 8. CUSTOMER WALLET
     // ========================================================
 
     function displayWalletBalance(balance) {
@@ -291,7 +355,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     // ========================================================
-    // 8. WALLET TRANSACTION HISTORY
+    // 9. WALLET TRANSACTION HISTORY
     // ========================================================
 
     async function loadWalletTransactions() {
@@ -420,7 +484,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     // ========================================================
-    // 9. ALL 23 SPECIALIST STUDIOS
+    // 10. ALL 23 SPECIALIST STUDIOS
     // ========================================================
 
     const studioInformation = {
@@ -587,7 +651,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     };
 
     // ========================================================
-    // 10. WORKSPACE NAVIGATION
+    // 11. WORKSPACE NAVIGATION
     // ========================================================
 
     const viewMap = {
@@ -697,7 +761,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 
     // ========================================================
-    // 11. WALLET NAVIGATION
+    // 12. WALLET NAVIGATION
     // ========================================================
 
     elements.walletButton?.addEventListener("click", () => {
@@ -714,7 +778,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     );
 
     // ========================================================
-    // 12. SETTINGS AND CREDIT PACKAGES
+    // 13. SETTINGS AND CREDIT PACKAGES
     // ========================================================
 
     elements.settingsButton?.addEventListener("click", () => {
@@ -736,13 +800,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     );
 
     // ========================================================
-    // 13. LOGOUT
+    // 14. LOGOUT
     // ========================================================
 
     elements.logoutButton?.addEventListener("click", logout);
 
     // ========================================================
-    // 14. MOBILE SIDEBAR
+    // 15. MOBILE SIDEBAR
     // ========================================================
 
     elements.menuButton?.addEventListener("click", () => {
@@ -761,7 +825,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     );
 
     // ========================================================
-    // 15. CHAT MESSAGE DISPLAY
+    // 16. CHAT MESSAGE DISPLAY
     // ========================================================
 
     function addMessage(text, sender) {
@@ -810,7 +874,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     // ========================================================
-    // 16. EDGE FUNCTION ERROR HANDLING
+    // 17. EDGE FUNCTION ERROR HANDLING
     // ========================================================
 
     async function getFunctionError(error, data) {
@@ -840,7 +904,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     // ========================================================
-    // 17. GENERAL AI — FREE CONVERSATION
+    // 18. GENERAL AI — FREE CONVERSATION
     // ========================================================
 
     async function sendMessage(text) {
@@ -881,12 +945,18 @@ document.addEventListener("DOMContentLoaded", async () => {
             // No credit deduction happens here.
             // Never call charge_ai_credits from this function.
 
+            const timeContext = getCustomerTimeContext();
+
             const { data, error } =
                 await supabaseClient.functions.invoke(
                     "creova-general-ai",
                     {
                         body: {
-                            messages: conversation
+                            messages: conversation,
+
+                            // Worldwide awareness information.
+                            timezone: timeContext.timezone,
+                            locale: timeContext.locale
                         }
                     }
                 );
@@ -957,7 +1027,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     // ========================================================
-    // 18. CHAT SEND BUTTON
+    // 19. CHAT SEND BUTTON
     // ========================================================
 
     elements.chatSend?.addEventListener("click", async () => {
@@ -971,7 +1041,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 
     // ========================================================
-    // 19. HOME SEND BUTTON
+    // 20. HOME SEND BUTTON
     // ========================================================
 
     elements.homeSend?.addEventListener("click", async () => {
@@ -987,7 +1057,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 
     // ========================================================
-    // 20. ENTER KEY TO SEND
+    // 21. ENTER KEY TO SEND
     // ========================================================
 
     function setupEnterToSend(textarea, button) {
@@ -1009,7 +1079,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     setupEnterToSend(elements.homePrompt, elements.homeSend);
 
     // ========================================================
-    // 21. NEW CHAT
+    // 22. NEW CHAT
     // ========================================================
 
     elements.newChat?.addEventListener("click", () => {
@@ -1038,7 +1108,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 
     // ========================================================
-    // 22. QUICK PROMPT SUGGESTIONS
+    // 23. QUICK PROMPT SUGGESTIONS
     // ========================================================
 
     document.querySelectorAll(".suggestion").forEach(button => {
@@ -1054,7 +1124,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 
     // ========================================================
-    // 23. FILE ATTACHMENT DISPLAY
+    // 24. FILE ATTACHMENT DISPLAY
     // ========================================================
 
     function setupFileInput(input, display) {
@@ -1082,7 +1152,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     // Do not silently pretend file analysis is available.
 
     // ========================================================
-    // 24. VOICE INPUT
+    // 25. VOICE INPUT — WORLDWIDE BROWSER LANGUAGE
     // ========================================================
 
     function setupVoiceInput(button, textarea) {
@@ -1105,7 +1175,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         const recognition = new SpeechRecognition();
 
-        recognition.lang = "en-NG";
+        // Use the customer's browser language instead of
+        // forcing every customer to use Nigerian English.
+        recognition.lang = CUSTOMER_LOCALE;
+
         recognition.continuous = false;
         recognition.interimResults = false;
 
@@ -1141,7 +1214,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     setupVoiceInput(elements.chatVoice, elements.chatPrompt);
 
     // ========================================================
-    // 25. AUTHENTICATION STATE CHANGES
+    // 26. AUTHENTICATION STATE CHANGES
     // ========================================================
 
     supabaseClient.auth.onAuthStateChange((event, session) => {
@@ -1151,7 +1224,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 
     // ========================================================
-    // 26. INITIALIZE WORKSPACE
+    // 27. INITIALIZE WORKSPACE
     // ========================================================
 
     const authenticated = await initializeAuthentication();
@@ -1173,6 +1246,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     console.log(
         "Registered specialist studios:",
         Object.keys(studioInformation).length
+    );
+
+    console.log(
+        "Worldwide awareness initialized:",
+        CUSTOMER_TIMEZONE,
+        CUSTOMER_LOCALE
     );
 
 });
