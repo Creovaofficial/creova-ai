@@ -1,24 +1,425 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CREOVA AI — Create Without Limits</title>
-<link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CREOVA AI — Create Without Limits</title>
+
+    <meta name="description" content="CREOVA AI is a worldwide AI platform designed to help people learn, create, write, research and bring their ideas to life.">
+
+    <meta name="theme-color" content="#080b16">
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            text-decoration: none;
+        }
+
+        .brand-logo {
+            display: block;
+            width: 180px;
+            max-height: 58px;
+            object-fit: contain;
+            object-position: left center;
+        }
+
+        footer .brand-logo {
+            width: 210px;
+            max-height: 75px;
+            object-position: center;
+        }
+
+        .brandmark {
+            display: none;
+        }
+
+        @media (max-width: 760px) {
+            .brand-logo {
+                width: 150px;
+                max-height: 48px;
+            }
+
+            footer .brand-logo {
+                width: 190px;
+            }
+        }
+    </style>
 </head>
+
 <body>
-<header class="topbar"><a class="brand" href="index.html"><span class="brandmark">C</span> CREOVA <b>AI</b></a>
-<button class="menu-toggle" id="menuToggle" aria-label="Open menu">☰</button>
-<nav id="mainNav"><a href="#about">About</a><a href="#tools">AI Tools</a><a href="#plans">Pricing</a><a href="#support">Support</a><a class="nav-login" href="login.html">Log in</a></nav></header>
-<main>
-<section class="hero"><div class="eyebrow">YOUR IDEAS. YOUR INTELLIGENCE. YOUR FUTURE.</div><h1>Create without<br><span>limits.</span></h1>
-<p>One creative workspace for thinking, writing, planning and bringing your ideas to life.</p>
-<div class="hero-actions"><a class="button primary" href="login.html">Get started</a><a class="button secondary" href="#tools">Explore CREOVA AI</a></div>
-<div class="hero-note">A new creative workspace by CREOVA AI</div></section>
-<section class="section" id="about"><div class="section-tag">ABOUT CREOVA</div><h2>Make room for your next big idea.</h2><p class="lead">CREOVA AI is being built to make useful AI tools easier to access in one organised platform.</p>
-<div class="cards"><article class="card"><div class="icon">✦</div><h3>One workspace</h3><p>Keep your creative work and tools together.</p></article><article class="card"><div class="icon">◎</div><h3>Built around you</h3><p>A clear experience designed for individuals and growing teams.</p></article><article class="card"><div class="icon">↗</div><h3>Grow as you create</h3><p>Start with the essentials and expand as the platform develops.</p></article></div></section>
-<section class="section alt" id="tools"><div class="section-tag">EXPLORE</div><h2>Tools for the work ahead.</h2><p class="lead">These are planned product areas. Tools will become available as their services are connected and tested.</p>
-<div class="cards"><article class="card"><span class="pill">In development</span><h3>AI Chat Assistant</h3><p>Ask questions, explore ideas and work through tasks.</p></article><article class="card"><span class="pill">In development</span><h3>Writing Studio</h3><p>Draft, improve and organise written content.</p></article><article class="card"><span class="pill">Planned</span><h3>Creative Studio</h3><p>Explore future creative workflows in one place.</p></article></div></section>
-<section class="section" id="plans"><div class="section-tag">PLANS</div><h2>Start simple. Grow when ready.</h2><div class="cards"><article class="card plan"><h3>Free</h3><div class="price">₦0</div><p>Explore the platform as features become available.</p><a href="login.html" class="button secondary">Create account</a></article><article class="card plan featured"><span class="pill">Planned</span><h3>Pro</h3><div class="price">Coming soon</div><p>Higher usage and advanced tools when launched.</p></article><article class="card plan"><span class="pill">Planned</span><h3>Business</h3><div class="price">Coming soon</div><p>Team features for organisations.</p></article></div></section>
-<section class="section alt" id="support"><div class="section-tag">SUPPORT</div><h2>We're building with care.</h2><p class="lead">For questions and support, contact the CREOVA AI team.</p><a class="button primary" href="mailto:support@creova.ai">Email support</a></section>
-</main>
-<footer><a class="brand" href="index.html"><span class="brandmark">C</span> CREOVA <b>AI</b></a><p>Create Without Limits.</p><p>Founded by Joshua Ifeanyi James
+
+    <!-- HEADER -->
+    <header class="topbar">
+
+        <a class="brand" href="index.html" aria-label="CREOVA AI Homepage">
+            <img
+                class="brand-logo"
+                src="CREOVA%20AI_%20Create%20Without%20Limits.png"
+                alt="CREOVA AI — Create Without Limits"
+            >
+        </a>
+
+        <button
+            class="menu-toggle"
+            id="menuToggle"
+            aria-label="Open menu"
+            aria-expanded="false"
+        >
+            ☰
+        </button>
+
+        <nav id="mainNav">
+            <a href="#about">About</a>
+            <a href="#tools">AI Tools</a>
+            <a href="#plans">Pricing</a>
+            <a href="#support">Support</a>
+            <a class="nav-login" href="login.html">Log in</a>
+        </nav>
+
+    </header>
+
+
+    <!-- MAIN CONTENT -->
+    <main>
+
+        <!-- HERO SECTION -->
+        <section class="hero">
+
+            <div class="eyebrow">
+                YOUR IDEAS. YOUR INTELLIGENCE. YOUR FUTURE.
+            </div>
+
+            <h1>
+                Create without<br>
+                <span>limits.</span>
+            </h1>
+
+            <p>
+                One creative workspace for thinking, learning, writing,
+                researching, planning and bringing your ideas to life.
+            </p>
+
+            <div class="hero-actions">
+
+                <a class="button primary" href="login.html">
+                    Get Started
+                </a>
+
+                <a class="button secondary" href="#tools">
+                    Explore CREOVA AI
+                </a>
+
+            </div>
+
+            <div class="hero-note">
+                Create Without Limits.
+            </div>
+
+        </section>
+
+
+        <!-- ABOUT SECTION -->
+        <section class="section" id="about">
+
+            <div class="section-tag">
+                ABOUT CREOVA
+            </div>
+
+            <h2>
+                Make room for your next big idea.
+            </h2>
+
+            <p class="lead">
+                CREOVA AI is being built to make useful artificial
+                intelligence easier to access worldwide.
+                Our goal is to help people improve access to knowledge,
+                make everyday work easier and turn ideas into real results.
+            </p>
+
+            <div class="cards">
+
+                <article class="card">
+                    <div class="icon">✦</div>
+
+                    <h3>One Workspace</h3>
+
+                    <p>
+                        Bring your conversations, learning,
+                        writing and creative work together.
+                    </p>
+                </article>
+
+
+                <article class="card">
+                    <div class="icon">◎</div>
+
+                    <h3>Built Around You</h3>
+
+                    <p>
+                        Enjoy an organised experience designed
+                        for individuals, creators and growing teams.
+                    </p>
+                </article>
+
+
+                <article class="card">
+                    <div class="icon">↗</div>
+
+                    <h3>Grow as You Create</h3>
+
+                    <p>
+                        Explore intelligent tools that help you
+                        learn, develop and accomplish more.
+                    </p>
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- AI TOOLS SECTION -->
+        <section class="section alt" id="tools">
+
+            <div class="section-tag">
+                EXPLORE
+            </div>
+
+            <h2>
+                Tools for the work ahead.
+            </h2>
+
+            <p class="lead">
+                Discover the CREOVA AI workspace and its growing
+                collection of intelligent tools.
+            </p>
+
+            <div class="cards">
+
+                <article class="card">
+                    <span class="pill">Available</span>
+
+                    <h3>General AI</h3>
+
+                    <p>
+                        Ask questions, explore ideas, learn new things
+                        and get help with everyday tasks.
+                    </p>
+                </article>
+
+
+                <article class="card">
+                    <span class="pill">In Development</span>
+
+                    <h3>Writing Studio</h3>
+
+                    <p>
+                        Draft, improve and organise written content
+                        for personal and professional use.
+                    </p>
+                </article>
+
+
+                <article class="card">
+                    <span class="pill">Planned</span>
+
+                    <h3>Creative Studios</h3>
+
+                    <p>
+                        Explore specialised creative workflows
+                        designed to turn ideas into results.
+                    </p>
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- PRICING SECTION -->
+        <section class="section" id="plans">
+
+            <div class="section-tag">
+                PLANS
+            </div>
+
+            <h2>
+                Start simple.<br>
+                Grow when ready.
+            </h2>
+
+            <div class="cards">
+
+                <article class="card plan">
+
+                    <h3>General AI</h3>
+
+                    <div class="price">
+                        Free
+                    </div>
+
+                    <p>
+                        Access general AI assistance without
+                        deducting credits from your wallet.
+                    </p>
+
+                    <a href="login.html" class="button secondary">
+                        Get Started
+                    </a>
+
+                </article>
+
+
+                <article class="card plan featured">
+
+                    <span class="pill">Flexible Access</span>
+
+                    <h3>AI Credits</h3>
+
+                    <div class="price">
+                        Pay as you go
+                    </div>
+
+                    <p>
+                        Purchase credits when you want to use
+                        eligible specialised AI tools.
+                    </p>
+
+                </article>
+
+
+                <article class="card plan">
+
+                    <span class="pill">Future Development</span>
+
+                    <h3>Business</h3>
+
+                    <div class="price">
+                        Coming Soon
+                    </div>
+
+                    <p>
+                        Advanced capabilities and features
+                        for organisations and teams.
+                    </p>
+
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- SUPPORT SECTION -->
+        <section class="section alt" id="support">
+
+            <div class="section-tag">
+                SUPPORT
+            </div>
+
+            <h2>
+                We're building with care.
+            </h2>
+
+            <p class="lead">
+                Have a question or need assistance?
+                Contact the CREOVA AI team.
+            </p>
+
+            <a
+                class="button primary"
+                href="mailto:support@creova.ai"
+            >
+                Contact Support
+            </a>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer>
+
+        <a class="brand" href="index.html" aria-label="CREOVA AI Homepage">
+
+            <img
+                class="brand-logo"
+                src="CREOVA%20AI_%20Create%20Without%20Limits.png"
+                alt="CREOVA AI — Create Without Limits"
+            >
+
+        </a>
+
+        <p>
+            Create Without Limits.
+        </p>
+
+        <p>
+            Founded by Joshua Ifeanyi James
+        </p>
+
+        <small>
+            © <span id="year"></span> CREOVA AI.
+            All rights reserved.
+        </small>
+
+    </footer>
+
+
+    <!-- EXISTING WEBSITE SCRIPT -->
+    <script src="script.js"></script>
+
+    <script>
+        // Automatically update the copyright year.
+        const yearElement = document.getElementById("year");
+
+        if (yearElement) {
+            yearElement.textContent = new Date().getFullYear();
+        }
+
+        // Accessible mobile navigation.
+        const menuToggle = document.getElementById("menuToggle");
+        const mainNav = document.getElementById("mainNav");
+
+        if (menuToggle && mainNav) {
+
+            menuToggle.addEventListener("click", function () {
+
+                const isOpen = mainNav.classList.toggle("open");
+
+                menuToggle.setAttribute(
+                    "aria-expanded",
+                    String(isOpen)
+                );
+
+                menuToggle.setAttribute(
+                    "aria-label",
+                    isOpen ? "Close menu" : "Open menu"
+                );
+
+            });
+
+            mainNav.querySelectorAll("a").forEach(function (link) {
+
+                link.addEventListener("click", function () {
+
+                    mainNav.classList.remove("open");
+
+                    menuToggle.setAttribute("aria-expanded", "false");
+
+                    menuToggle.setAttribute("aria-label", "Open menu");
+
+                });
+
+            });
+
+        }
+    </script>
+
+</body>
+</html>
