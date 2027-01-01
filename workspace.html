@@ -438,24 +438,57 @@
 
           <p id="studioPageDescription"></p>
 
-          <div class="development-card">
+          <div class="writing-studio" id="writingStudio">
 
-            <div class="development-symbol">✦</div>
+  <div class="writing-header">
+    <h2>CREOVA AI Writing Studio</h2>
+    <p>Turn your ideas into clear, powerful and professional writing.</p>
+  </div>
 
-            <h2>Your dedicated workspace</h2>
+  <label for="writingTask">What would you like to do?</label>
+  <select id="writingTask">
+    <option value="generate">Create new content</option>
+    <option value="proofread">Proofread and correct</option>
+    <option value="rewrite">Rewrite my content</option>
+    <option value="improve">Improve my writing</option>
+    <option value="summarize">Summarize my content</option>
+  </select>
 
-            <p>
-              This studio is part of the CREOVA AI platform.
-              Its specialist tools and AI capabilities are being connected and developed.
-              We are working to make this a useful and reliable workspace.
-            </p>
+  <label for="writingInstruction">Your instructions</label>
+  <textarea id="writingInstruction" rows="7"
+    placeholder="Describe what you want CREOVA AI to write or paste your existing text here..."></textarea>
 
-            <span class="development-status">
-              STUDIO SETUP IN PROGRESS
-            </span>
+  <label for="writingTone">Writing tone</label>
+  <select id="writingTone">
+    <option value="professional">Professional</option>
+    <option value="friendly">Friendly</option>
+    <option value="persuasive">Persuasive</option>
+    <option value="academic">Academic</option>
+    <option value="creative">Creative</option>
+    <option value="formal">Formal</option>
+  </select>
 
-          </div>
+  <label for="writingLength">Writing length</label>
+  <select id="writingLength">
+    <option value="short">Short</option>
+    <option value="medium" selected>Medium</option>
+    <option value="long">Long</option>
+  </select>
 
+  <button id="generateWritingBtn" type="button">
+    Generate Writing
+  </button>
+
+  <div id="writingStatus" aria-live="polite"></div>
+
+  <div id="writingResultArea" style="display:none;">
+    <h3>Your Result</h3>
+    <textarea id="writingResult" rows="12" readonly></textarea>
+
+    <button id="copyWritingBtn" type="button">Copy Result</button>
+  </div>
+
+</div>
         </div>
 
       </div>
