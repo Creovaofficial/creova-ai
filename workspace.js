@@ -1,7 +1,7 @@
 // ============================================================
 // CREOVA AI — COMPLETE WORKSPACE APPLICATION
-// Version 2.1
-// Worldwide Awareness Update
+// Version 2.2
+// Worldwide Awareness + Live Source Citations
 // Create Without Limits.
 // ============================================================
 
@@ -201,6 +201,33 @@ document.addEventListener("DOMContentLoaded", async () => {
             );
 
             return date.toLocaleString();
+        }
+    }
+
+    function formatSourceDate(value) {
+        if (!value) return "";
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) {
+            return "";
+        }
+
+        try {
+            return new Intl.DateTimeFormat(CUSTOMER_LOCALE, {
+                timeZone: CUSTOMER_TIMEZONE,
+                year: "numeric",
+                month: "short",
+                day: "numeric"
+            }).format(date);
+
+        } catch (error) {
+            console.warn(
+                "CREOVA AI: Source date formatting issue.",
+                error
+            );
+
+            return date.toLocaleDateString();
         }
     }
 
@@ -825,10 +852,153 @@ document.addEventListener("DOMContentLoaded", async () => {
     );
 
     // ========================================================
-    // 16. CHAT MESSAGE DISPLAY
+    // 16. LIVE SOURCE VALIDATION AND DISPLAY
     // ========================================================
 
-    function addMessage(text, sender) {
+    function getSafeSourceUrl(value) {
+        if (typeof value !== "string" || !value.trim()) {
+            return null;
+        }
+
+        try {
+            const url = new URL(value.trim());
+
+            if (
+                url.protocol !== "https:" &&
+                url.protocol !== "http:"
+            ) {
+                return null;
+            }
+
+            return url.href;
+
+        } catch (error) {
+            return null;
+        }
+    }
+
+    function normalizeSources(sources) {
+        if (!Array.isArray(sources)) {
+            return [];
+        }
+
+        return sources
+            .map(source => {
+                if (!source || typeof source !== "object") {
+                    return null;
+                }
+
+                const url = getSafeSourceUrl(source.url);
+
+                if (!url) {
+                    return null;
+                }
+
+                const title =
+                    typeof source.title === "string" &&
+                    source.title.trim()
+                        ? source.title.trim()
+                        : new URL(url).hostname;
+
+                const publishedAt =
+                    typeof source.published_at === "string"
+                        ? source.published_at
+                        : "";
+
+                const snippet =
+                    typeof source.snippet === "string"
+                        ? source.snippet.trim()
+                        : "";
+
+                return {
+                    title,
+                    url,
+                    publishedAt,
+                    snippet
+                };
+            })
+            .filter(Boolean);
+    }
+
+    function addSourceLinks(message, sources) {
+        const safeSources = normalizeSources(sources);
+
+        if (!safeSources.length) {
+            return;
+        }
+
+        const sourceContainer = document.createElement("div");
+        sourceContainer.className = "creova-sources";
+
+        const heading = document.createElement("strong");
+        heading.className = "creova-sources-heading";
+        heading.textContent = "Sources";
+
+        sourceContainer.appendChild(heading);
+
+        const sourceList = document.createElement("div");
+        sourceList.className = "creova-source-list";
+
+        safeSources.forEach((source, index) => {
+            const sourceItem = document.createElement("div");
+            sourceItem.className = "creova-source-item";
+
+            const sourceLink = document.createElement("a");
+
+            sourceLink.className = "creova-source-link";
+            sourceLink.href = source.url;
+            sourceLink.target = "_blank";
+            sourceLink.rel = "noopener noreferrer";
+            sourceLink.textContent =
+                `${index + 1}. ${source.title}`;
+
+            sourceItem.appendChild(sourceLink);
+
+            const sourceDetails = [];
+
+            const publicationDate =
+                formatSourceDate(source.publishedAt);
+
+            if (publicationDate) {
+                sourceDetails.push(publicationDate);
+            }
+
+            try {
+                sourceDetails.push(new URL(source.url).hostname);
+            } catch (error) {
+                // The URL has already been validated.
+            }
+
+            if (sourceDetails.length) {
+                const metadata = document.createElement("small");
+
+                metadata.className = "creova-source-date";
+                metadata.textContent = sourceDetails.join(" · ");
+
+                sourceItem.appendChild(metadata);
+            }
+
+            if (source.snippet) {
+                const snippet = document.createElement("p");
+
+                snippet.className = "creova-source-snippet";
+                snippet.textContent = source.snippet;
+
+                sourceItem.appendChild(snippet);
+            }
+
+            sourceList.appendChild(sourceItem);
+        });
+
+        sourceContainer.appendChild(sourceList);
+        message.appendChild(sourceContainer);
+    }
+
+    // ========================================================
+    // 17. CHAT MESSAGE DISPLAY
+    // ========================================================
+
+    function addMessage(text, sender, sources = []) {
         if (!elements.chatMessages) return;
 
         const message = document.createElement("div");
@@ -843,6 +1013,11 @@ document.addEventListener("DOMContentLoaded", async () => {
         paragraph.textContent = String(text);
 
         message.appendChild(paragraph);
+
+        // Only assistant messages can display source links.
+        if (sender !== "user" && Array.isArray(sources)) {
+            addSourceLinks(message, sources);
+        }
 
         elements.chatMessages.appendChild(message);
 
@@ -874,7 +1049,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     // ========================================================
-    // 17. EDGE FUNCTION ERROR HANDLING
+    // 18. EDGE FUNCTION ERROR HANDLING
     // ========================================================
 
     async function getFunctionError(error, data) {
@@ -904,7 +1079,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     // ========================================================
-    // 18. GENERAL AI — FREE CONVERSATION
+    // 19. GENERAL AI — FREE CONVERSATION
     // ========================================================
 
     async function sendMessage(text) {
@@ -982,12 +1157,16 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             const answer = data.answer;
 
+            // Backend-provided live search sources.
+            // Invalid or unsafe URLs are filtered before display.
+            const sources = normalizeSources(data.sources);
+
             conversation.push({
                 role: "assistant",
                 content: answer
             });
 
-            addMessage(answer, "assistant");
+            addMessage(answer, "assistant", sources);
 
             // General AI must not deduct credits.
             // Wallet refresh is only for displaying the current balance.
@@ -1027,7 +1206,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     // ========================================================
-    // 19. CHAT SEND BUTTON
+    // 20. CHAT SEND BUTTON
     // ========================================================
 
     elements.chatSend?.addEventListener("click", async () => {
@@ -1041,7 +1220,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 
     // ========================================================
-    // 20. HOME SEND BUTTON
+    // 21. HOME SEND BUTTON
     // ========================================================
 
     elements.homeSend?.addEventListener("click", async () => {
@@ -1057,7 +1236,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 
     // ========================================================
-    // 21. ENTER KEY TO SEND
+    // 22. ENTER KEY TO SEND
     // ========================================================
 
     function setupEnterToSend(textarea, button) {
@@ -1079,7 +1258,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     setupEnterToSend(elements.homePrompt, elements.homeSend);
 
     // ========================================================
-    // 22. NEW CHAT
+    // 23. NEW CHAT
     // ========================================================
 
     elements.newChat?.addEventListener("click", () => {
@@ -1108,7 +1287,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 
     // ========================================================
-    // 23. QUICK PROMPT SUGGESTIONS
+    // 24. QUICK PROMPT SUGGESTIONS
     // ========================================================
 
     document.querySelectorAll(".suggestion").forEach(button => {
@@ -1124,7 +1303,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 
     // ========================================================
-    // 24. FILE ATTACHMENT DISPLAY
+    // 25. FILE ATTACHMENT DISPLAY
     // ========================================================
 
     function setupFileInput(input, display) {
@@ -1152,7 +1331,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     // Do not silently pretend file analysis is available.
 
     // ========================================================
-    // 25. VOICE INPUT — WORLDWIDE BROWSER LANGUAGE
+    // 26. VOICE INPUT — WORLDWIDE BROWSER LANGUAGE
     // ========================================================
 
     function setupVoiceInput(button, textarea) {
@@ -1214,7 +1393,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     setupVoiceInput(elements.chatVoice, elements.chatPrompt);
 
     // ========================================================
-    // 26. AUTHENTICATION STATE CHANGES
+    // 27. AUTHENTICATION STATE CHANGES
     // ========================================================
 
     supabaseClient.auth.onAuthStateChange((event, session) => {
@@ -1224,7 +1403,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 
     // ========================================================
-    // 27. INITIALIZE WORKSPACE
+    // 28. INITIALIZE WORKSPACE
     // ========================================================
 
     const authenticated = await initializeAuthentication();
@@ -1252,6 +1431,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         "Worldwide awareness initialized:",
         CUSTOMER_TIMEZONE,
         CUSTOMER_LOCALE
+    );
+
+    console.log(
+        "Live source citation display initialized."
     );
 
 });
