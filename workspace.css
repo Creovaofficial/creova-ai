@@ -3144,3 +3144,41 @@ textarea::placeholder {
   }
 
 }
+.account-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 18px 0;
+}
+
+.account-field label {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.account-field input {
+  width: 100%;
+  padding: 13px 15px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel2);
+  color: var(--text);
+  outline: none;
+  box-sizing: border-box;
+}
+
+.account-field input:focus {
+  border-color: var(--purple);
+}
+
+.account-field input[readonly] {
+  opacity: 0.75;
+  cursor: not-allowed;
+}
+
+#profileStatus,
+#passwordStatus {
+  font-size: 13px;
+  margin-top: 12px;
+}
